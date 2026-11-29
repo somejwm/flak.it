@@ -94,7 +94,7 @@ export const stripeProvider: PaymentProvider = {
   splitsPayouts: true,
 
   async createCheckout(input: CheckoutInput) {
-    const destination = input.creator.stripeAccountId;
+    const destination = input.creator.payoutAccountRef;
     const recurring = input.kind === "SUBSCRIPTION";
     const lineItem: Stripe.Checkout.SessionCreateParams.LineItem = {
       quantity: 1,
@@ -132,6 +132,40 @@ export const stripeProvider: PaymentProvider = {
     const session = await stripe().checkout.sessions.create(params);
     if (!session.url) throw new Error("Stripe did not return a Checkout URL.");
     return { url: session.url, checkoutRef: session.id };
+  },
+
+  payouts: {
+    async startOnboarding({ creatorId, email, existingAccountRef, returnUrl, refreshUrl }) {
+      const s = stripe();
+      const accountRef =
+        existingAccountRef ??
+        (
+          await s.accounts.create({
+            type: "express",
+            email,
+            capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
+            metadata: { creatorId },
+          })
+        ).id;
+      const link = await s.accountLinks.create({
+        account: accountRef,
+        type: "account_onboarding",
+        return_url: returnUrl,
+        refresh_url: refreshUrl,
+      });
+      return { url: link.url, accountRef };
+    },
+    async accountStatus(accountRef) {
+      const account = await stripe().accounts.retrieve(accountRef);
+      return { payoutsEnabled: Boolean(account.payouts_enabled), detailsSubmitted: Boolean(account.details_submitted) };
+    },
+    async dashboardUrl(accountRef) {
+      try {
+        return (await stripe().accounts.createLoginLink(accountRef)).url;
+      } catch {
+        return null; // not available until onboarding is complete
+      }
+    },
   },
 
   async cancelSubscription(subscriptionRef: string) {

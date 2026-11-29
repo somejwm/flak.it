@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { RESERVED_HANDLES, normalizeHandle } from "@/lib/handles";
 import { Avatar } from "@/components/Avatar";
 import { DealCard, type Utm } from "@/components/DealCard";
+import { sellable } from "@/lib/checkout";
 
 type Params = Promise<{ handle: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -67,11 +68,11 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
         {creator.bio && <p>{creator.bio}</p>}
       </header>
 
-      {featured ? <DealCard offer={featured} featured utm={utm} /> : <p className="muted">No deals yet.</p>}
+      {featured ? <DealCard offer={featured} featured utm={utm} disabled={!sellable(creator, featured)} /> : <p className="muted">No deals yet.</p>}
 
       {others.length > 0 && (
         <section aria-label="More deals">
-          {others.map((o) => <DealCard key={o.id} offer={o} utm={utm} />)}
+          {others.map((o) => <DealCard key={o.id} offer={o} utm={utm} disabled={!sellable(creator, o)} />)}
         </section>
       )}
 

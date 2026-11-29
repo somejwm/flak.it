@@ -17,12 +17,13 @@ export default async function Home() {
       <LegacyHashRedirect />
       <div className="topbar">
         <Link href="/" className="brand">FLAK<span>.it</span></Link>
-        <span className="muted small">Let it air.</span>
+        <Link href="/login" className="btn ghost sm">Sign in</Link>
       </div>
 
       <section className="hero">
         <h1>Your post gets the views.<br />Your FLAK.it page gets paid.</h1>
         <p>One link for your Instagram, TikTok or ad. Sell a one-time deal or a monthly membership, and get paid out directly.</p>
+        <Link href="/login" className="btn" style={{ display: "inline-block", marginTop: 8 }}>Get your page</Link>
       </section>
 
       <h2 style={{ marginTop: 24 }}>Creators</h2>

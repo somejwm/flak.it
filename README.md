@@ -9,8 +9,14 @@ Creator landing pages at `flak.it/<handle>` that sell one-time deals and subscri
 - flak.it's own ledger (`src/lib/ledger.ts`): orders, subscriptions, creator balances, hold periods, refunds, disputes; webhook events applied once.
 - Mock provider with a local test checkout, so the whole flow runs with no keys.
 
+- Creator sign-in by emailed link (no passwords), claim a handle, and a dashboard at `/dashboard`: sales totals, sales by UTM source, recent orders, deal editor (one-time or subscription, standard or health category), profile and links, payout setup.
+- Payout setup through the payment layer: Stripe Connect Express onboarding (mock simulates it). On Stripe, a creator's deals show "Coming soon" until payouts are on.
+
 ## Not built yet
-Creator sign-up/login and dashboard, Stripe Connect onboarding screen, receipt emails, the real high-risk adapter, payout service for the high-risk slot, admin view, terms/refund pages.
+Receipt and subscriber emails, avatar upload (photo is a URL for now), the real high-risk adapter, payout service for the high-risk slot, admin view, terms/refund pages.
+
+## Email
+Sign-in links go through Resend when `RESEND_API_KEY` (and optionally `EMAIL_FROM`) is set. Without it, links are printed to the server log, and in development shown on the sign-in page.
 
 ## Run it
 ```bash

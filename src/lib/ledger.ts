@@ -116,7 +116,7 @@ async function applyOne(tx: Tx, provider: string, event: PaymentEvent): Promise<
     }
 
     case "account.updated":
-      await tx.creator.updateMany({ where: { stripeAccountId: event.accountRef }, data: { payoutsEnabled: event.payoutsEnabled } });
+      await tx.creator.updateMany({ where: { payoutAccountRef: event.accountRef }, data: { payoutsEnabled: event.payoutsEnabled } });
       return;
   }
 }
