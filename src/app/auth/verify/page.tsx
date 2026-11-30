@@ -1,4 +1,5 @@
 import { verifyAction } from "@/app/login/actions";
+import { Brand } from "@/components/Brand";
 
 export const metadata = { title: "Sign in", robots: { index: false } };
 
@@ -7,9 +8,10 @@ export default async function Verify({ searchParams }: { searchParams: Promise<{
   const { token } = await searchParams;
   return (
     <main className="wrap">
-      <form action={verifyAction} className="panel" style={{ marginTop: 40, textAlign: "center" }}>
+      <header className="site-top"><Brand /></header>
+      <form action={verifyAction} className="panel" style={{ textAlign: "center" }}>
         <input type="hidden" name="token" value={token ?? ""} />
-        <h1 style={{ marginTop: 0 }}>Sign in to FLAK.it</h1>
+        <h1>Sign in to FLAK.it</h1>
         <button className="btn block" type="submit">Continue</button>
       </form>
     </main>
