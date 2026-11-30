@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OfferKind {
+  ONE_TIME
+  SUBSCRIPTION
+}
+
+// Decides which payment slot an offer uses.
+enum OfferCategory {
+  STANDARD // mainstream slot (Stripe)
+  HEALTH // high-risk slot (supplements, peptides, etc.)
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  DISPUTED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+enum LedgerType {
+  SALE // gross sale credited to creator
+  FEE // platform fee taken from creator
+  PROVIDER_PAYOUT // paid out directly by the provider (e.g. Stripe Connect)
+  PAYOUT // paid out by flak.it via a payout service
+  REFUND
+  DISPUTE
+}
+
+model Creator {
+  id               String         @id @default(cuid())
+  handle           String         @unique
+  displayName      String
+  bio              String         @default("")
+  avatarUrl        String?
+  accentColor      String         @default("#ff4d2e")
+  verified         Boolean        @default(false)
+  stripeAccountId  String?        @unique
+  payoutsEnabled   Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  offers           Offer[]
+  links            Link[]
+  orders           Order[]
+  subscriptions    Subscription[]
+  ledger           LedgerEntry[]
+}
+
+model Link {
+  id        String  @id @default(cuid())
+  creatorId String
+  creator   Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  label     String
+  url       String
+  sortOrder Int     @default(0)
+}
+
+model Offer {
+  id            String         @id @default(cuid())
+  creatorId     String
+  creator       Creator        @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  slug          String
+  title         String
+  description   String         @default("")
+  bullets       String[]
+  kind          OfferKind
+  category      OfferCategory  @default(STANDARD)
+  priceCents    Int
+  currency      String         @default("usd")
+  interval      String? // "month" | "year" for subscriptions
+  active        Boolean        @default(true)
+  featured      Boolean        @default(false)
+  sortOrder     Int            @default(0)
+  createdAt     DateTime       @default(now())
+  orders        Order[]
+  subscriptions Subscription[]
+
+  @@unique([creatorId, slug])
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  offerId        String
+  offer          Offer         @relation(fields: [offerId], references: [id])
+  creatorId      String
+  creator        Creator       @relation(fields: [creatorId], references: [id])
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  buyerEmail     String?
+  amountCents    Int
+  feeCents       Int
+  currency       String
+  status         OrderStatus   @default(PENDING)
+  slot           String // "mainstream" | "highRisk"
+  provider       String // "stripe" | "mock" | "authorizenet"
+  checkoutRef    String?       @unique // provider's checkout/session id
+  paymentRef     String?       @unique // provider's payment/charge/invoice id
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  createdAt      DateTime      @default(now())
+  paidAt         DateTime?
+  ledger         LedgerEntry[]
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  offerId          String
+  offer            Offer              @relation(fields: [offerId], references: [id])
+  creatorId        String
+  creator          Creator            @relation(fields: [creatorId], references: [id])
+  buyerEmail       String?
+  status           SubscriptionStatus @default(ACTIVE)
+  slot             String
+  provider         String
+  providerRef      String             @unique
+  currentPeriodEnd DateTime?
+  createdAt        DateTime           @default(now())
+  canceledAt       DateTime?
+  orders           Order[]
+}
+
+// flak.it's own record of what each creator has earned and been paid.
+// Sum of amountCents per creator = what flak.it still owes them.
+model LedgerEntry {
+  id          String     @id @default(cuid())
+  creatorId   String
+  creator     Creator    @relation(fields: [creatorId], references: [id])
+  orderId     String?
+  order       Order?     @relation(fields: [orderId], references: [id])
+  type        LedgerType
+  amountCents Int
+  currency    String
+  availableAt DateTime   @default(now())
+  provider    String
+  note        String?
+  createdAt   DateTime   @default(now())
+
+  @@index([creatorId, availableAt])
+}
+
+// Each provider webhook event is applied once.
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  eventId    String
+  type       String
+  receivedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+}
+
+model PageView {
+  id          String   @id @default(cuid())
+  handle      String
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  createdAt   DateTime @default(now())
+
+  @@index([handle, createdAt])
+}
