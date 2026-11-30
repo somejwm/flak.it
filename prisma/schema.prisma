@@ -79,7 +79,7 @@ model Creator {
   displayName      String
   bio              String         @default("")
   avatarUrl        String?
-  accentColor      String         @default("#ff4d2e")
+  accentColor      String         @default("#a481ff")
   verified         Boolean        @default(false)
   // Account that receives payouts on the provider (e.g. a Stripe Connect Express account).
   payoutProvider   String?

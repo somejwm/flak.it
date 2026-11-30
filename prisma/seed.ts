@@ -11,7 +11,7 @@ async function main() {
       handle: "thebench",
       displayName: "The Bench",
       bio: "Lab talk without the gatekeeping.",
-      accentColor: "#ff4d2e",
+      accentColor: "#a481ff",
       verified: true,
       links: { create: [
         { label: "Instagram", url: "https://instagram.com/", sortOrder: 0 },
