@@ -20,6 +20,20 @@ export const mockProvider: PaymentProvider = {
     return { url: `/mock-checkout?order=${encodeURIComponent(input.orderId)}`, checkoutRef };
   },
 
+  // Simulated payout setup: "onboarding" completes instantly and returns to flak.it.
+  payouts: {
+    async startOnboarding({ creatorId, existingAccountRef, returnUrl }) {
+      if (!mockAllowed()) throw new PaymentConfigError("Mock payments are disabled in production.");
+      return { url: returnUrl, accountRef: existingAccountRef ?? `mock_acct_${creatorId}` };
+    },
+    async accountStatus() {
+      return { payoutsEnabled: true, detailsSubmitted: true };
+    },
+    async dashboardUrl() {
+      return null;
+    },
+  },
+
   async cancelSubscription() {},
   async refund() {},
 

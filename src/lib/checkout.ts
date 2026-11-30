@@ -1,14 +1,20 @@
 import { db } from "./db";
 import { feeFor, platformFeeBps } from "./money";
 import { providerForSlot, slotForCategory } from "./payments";
+import { appUrl } from "./url";
 
 export interface StartCheckoutInput {
   offerId: string;
   utm?: { source?: string | null; medium?: string | null; campaign?: string | null };
 }
 
-function appUrl(): string {
-  return (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/**
+ * Whether an offer can take payments right now. On Stripe, a creator must finish payout
+ * setup first so their share goes straight to them instead of piling up in flak.it's account.
+ */
+export function sellable(creator: { payoutsEnabled: boolean }, offer: { category: "STANDARD" | "HEALTH" }): boolean {
+  const provider = providerForSlot(slotForCategory(offer.category));
+  return !provider.splitsPayouts || creator.payoutsEnabled;
 }
 
 /** Create a pending order and hand the buyer to the right provider's checkout. */
@@ -16,6 +22,7 @@ export async function startCheckout({ offerId, utm }: StartCheckoutInput): Promi
   const offer = await db.offer.findUnique({ where: { id: offerId }, include: { creator: true } });
   if (!offer || !offer.active) throw new Error("This deal is not available.");
 
+  if (!sellable(offer.creator, offer)) throw new Error("This creator isn't set up to take payments yet.");
   const slot = slotForCategory(offer.category);
   const provider = providerForSlot(slot);
   const bps = platformFeeBps();
@@ -40,7 +47,7 @@ export async function startCheckout({ offerId, utm }: StartCheckoutInput): Promi
     interval: (offer.interval as "month" | "year" | null) ?? null,
     feeCents,
     feeBps: bps,
-    creator: { id: offer.creator.id, handle: offer.creator.handle, stripeAccountId: offer.creator.stripeAccountId },
+    creator: { id: offer.creator.id, handle: offer.creator.handle, payoutAccountRef: offer.creator.payoutProvider === "stripe" ? offer.creator.payoutAccountRef : null },
     successUrl: `${appUrl()}/thanks?order=${order.id}`,
     cancelUrl: `${appUrl()}/${offer.creator.handle}?offer=${offer.slug}`,
   });

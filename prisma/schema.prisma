@@ -41,15 +41,49 @@ enum LedgerType {
   DISPUTE
 }
 
+// A person who can sign in. One user owns at most one creator page for now.
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  creator   Creator?
+  sessions  Session[]
+}
+
+// Single-use sign-in link. Only a hash of the token is stored.
+model LoginToken {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
 model Creator {
   id               String         @id @default(cuid())
+  userId           String?        @unique
+  user             User?          @relation(fields: [userId], references: [id])
   handle           String         @unique
   displayName      String
   bio              String         @default("")
   avatarUrl        String?
   accentColor      String         @default("#ff4d2e")
   verified         Boolean        @default(false)
-  stripeAccountId  String?        @unique
+  // Account that receives payouts on the provider (e.g. a Stripe Connect Express account).
+  payoutProvider   String?
+  payoutAccountRef String?        @unique
   payoutsEnabled   Boolean        @default(false)
   createdAt        DateTime       @default(now())
   offers           Offer[]

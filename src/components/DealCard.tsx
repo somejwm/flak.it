@@ -13,7 +13,7 @@ export interface DealCardOffer {
 
 export interface Utm { utm_source?: string; utm_medium?: string; utm_campaign?: string }
 
-export function DealCard({ offer, featured, utm }: { offer: DealCardOffer; featured?: boolean; utm: Utm }) {
+export function DealCard({ offer, featured, utm, disabled }: { offer: DealCardOffer; featured?: boolean; utm: Utm; disabled?: boolean }) {
   const price = formatPrice(offer.priceCents, offer.currency, offer.kind === "SUBSCRIPTION" ? offer.interval ?? "month" : null);
   const cta = offer.kind === "SUBSCRIPTION" ? "Subscribe" : featured ? "Get it now" : "Get it";
   return (
@@ -31,12 +31,12 @@ export function DealCard({ offer, featured, utm }: { offer: DealCardOffer; featu
       {featured ? (
         <>
           <div className="price" style={{ marginTop: 14 }}>{price}{offer.kind === "ONE_TIME" && <span className="muted small"> one time</span>}</div>
-          <button className="btn block" type="submit">{cta}</button>
+          <button className="btn block" type="submit" disabled={disabled}>{disabled ? "Coming soon" : cta}</button>
         </>
       ) : (
         <div className="deal-row">
           <div className="price">{price}</div>
-          <button className="btn" type="submit">{cta}</button>
+          <button className="btn" type="submit" disabled={disabled}>{disabled ? "Soon" : cta}</button>
         </div>
       )}
     </form>
