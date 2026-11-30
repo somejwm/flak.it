@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { appUrl } from "../url";
-import { sendEmail } from "../email";
+import { emailConfigured, sendEmail } from "../email";
 import { hashToken, newToken, normalizeEmail } from "./tokens";
 
 const LINK_TTL_MS = 15 * 60 * 1000;
@@ -32,7 +32,7 @@ export async function requestLoginLink(rawEmail: string): Promise<RequestLinkRes
     text: `Tap to sign in to FLAK.it:\n\n${link}\n\nThe link works once and expires in 15 minutes. If you didn't ask for it, ignore this email.`,
   });
   // Without an email service in development, show the link on screen so sign-in can be tested.
-  const devLink = process.env.NODE_ENV !== "production" && !process.env.RESEND_API_KEY ? link : undefined;
+  const devLink = process.env.NODE_ENV !== "production" && !emailConfigured() ? link : undefined;
   return { ok: true, devLink };
 }
 
