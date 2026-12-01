@@ -1,5 +1,4 @@
 import { currentUser } from "@/lib/auth/session";
-import { logoutAction } from "@/app/login/actions";
 import { Brand } from "@/components/Brand";
 import { DashNav } from "@/components/DashNav";
 
@@ -16,7 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {user && (
           <div className="dash-top-links">
             <a className="btn ghost sm" href="/account">Account</a>
-            <form action={logoutAction}>
+            <form action="/api/auth/logout" method="post">
               <button className="btn ghost sm" type="submit">Sign out</button>
             </form>
           </div>

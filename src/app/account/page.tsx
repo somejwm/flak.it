@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { logoutAction } from "@/app/login/actions";
 import { Brand } from "@/components/Brand";
 import { Avatar } from "@/components/Avatar";
 import { formatPrice } from "@/lib/money";
@@ -23,7 +22,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <div className="dash">
       <header className="dash-top">
         <Brand />
-        <form action={logoutAction}>
+        <form action="/api/auth/logout" method="post">
           <button className="btn ghost sm" type="submit">Sign out</button>
         </form>
       </header>
