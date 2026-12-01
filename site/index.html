@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0b12">
+  <meta name="description" content="Discover independent films, broadcasts, and shorts on FLAK.it.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/flak-favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="styles.css">
+  <title>FLAK.it — Independent Video</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="brand-area">
+      <button class="mobile-menu icon-button" data-action="menu" aria-label="Open navigation"></button>
+      <div class="brand-signature">
+        <a class="brand" href="#home" aria-label="FLAK.it home">
+          <img src="assets/flak-logo.svg" alt="" width="652" height="300">
+        </a>
+        <a class="brand-motto" href="#about" aria-label="Let it air. About FLAK.it">Let it air.</a>
+      </div>
+    </div>
+    <div class="top-controls">
+      <form class="search" role="search" id="search-form"><button aria-label="Search" id="search-icon"></button><input aria-label="Search FLAK.it" id="search-input" type="search" placeholder="Search videos, creators, and more" autocomplete="off"><kbd>/</kbd></form>
+      <div class="account"><a class="upload-button creator-signin" id="signin-link" href="/login?next=/"><span data-icon="user"></span><span>Sign in</span></a><button class="upload-button" data-action="upload"><span data-icon="upload"></span><span>Upload</span></button><button class="profile-button" data-action="profile" aria-label="Open profile menu" aria-expanded="false" aria-controls="profile-menu"></button></div>
+    </div>
+  </header>
+  <button class="scrim" id="scrim" aria-label="Close navigation" data-action="menu"></button>
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <nav id="navigation" aria-label="Main navigation"></nav>
+    <div class="side-foot">
+      <a class="group-credit" href="https://ugly.group/" aria-label="UGLY Group">
+        <img src="assets/ugly-wordmark.svg" alt="" width="340" height="42">
+        <span class="group-division" aria-hidden="true">Group</span>
+      </a>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <template id="about-page">
+    <article class="about-flak" aria-labelledby="about-title">
+      <header class="about-cover">
+        <div class="about-cover-copy">
+          <p class="about-kicker">About FLAK.it</p>
+          <h1 id="about-title">Who gets to <em>be heard?</em></h1>
+          <p class="about-deck">Before a creator presses record, there’s a question the audience rarely hears. Could telling this story cost me my channel, my income, or both?</p>
+        </div>
+        <img class="about-photo" src="assets/reporter.webp" alt="A camera operator filming a crowd from street level.">
+      </header>
+      <div class="about-paper">
+        <section class="about-story">
+          <h2>The price of staying on air.</h2>
+          <div>
+            <p>When a platform takes a video down, its viewers lose access to it there. Demonetization works differently. The video can stay up while its creator loses the ad revenue that might have paid for a second interview or another day on location.</p>
+            <p>Those decisions can shape a story before anyone sees it. A filmmaker might skip a subject altogether if one disputed scene could put a month’s work at risk. That missing film is the part of censorship you can’t see in your feed.</p>
+          </div>
+        </section>
+        <section class="about-story">
+          <h2>Health deserves better questions.</h2>
+          <div>
+            <p>A patient talking about a side effect, a scientist sharing an early result, and a seller promoting a product each bring something different to the camera. On FLAK, we want room to hear their claims and to ask what backs them up.</p>
+            <p>Show us the study. Tell us who paid for it, how many people took part, and which questions it leaves open. A personal account can start a conversation. Careful reporting helps the audience decide what to make of it.</p>
+          </div>
+        </section>
+      </div>
+      <section class="about-close">
+        <h2>Keep the camera rolling.</h2>
+        <p>That same curiosity belongs at a town hall, outside a shuttered venue, or on a picket line. Ask the follow-up. Let the person you’re questioning answer. Give viewers enough of the story to reach their own conclusions.</p>
+        <a class="primary" href="#topic/Field%20reports">Explore field reports <span aria-hidden="true">→</span></a>
+      </section>
+    </article>
+  </template>
+  <template id="creators-page">
+    <article class="about-flak creators" aria-labelledby="creators-title">
+      <header class="about-cover">
+        <div class="about-cover-copy">
+          <p class="about-kicker">For creators</p>
+          <h1 id="creators-title">Your post gets the views. <em>Your page gets paid.</em></h1>
+          <p class="about-deck">One link for your Instagram, TikTok or ad. Sell a one-time deal or a monthly membership on your own FLAK.it page, and get paid out directly.</p>
+          <div class="creator-actions">
+            <a class="primary" href="/login?next=/dashboard/setup">Get your page <span aria-hidden="true">→</span></a>
+            <a class="secondary" href="/login?next=/dashboard">Sign in</a>
+          </div>
+        </div>
+        <img class="about-photo" src="assets/dish.webp" alt="A satellite dish pointed at the night sky.">
+      </header>
+      <div class="about-paper">
+        <section class="creator-steps" aria-label="How it works">
+          <div class="creator-step">
+            <span class="step-num">01</span>
+            <h2>Claim your link.</h2>
+            <p>Sign in with your email, no password needed, and pick a handle. Your page lives at <strong>flak.it/<i>you</i></strong>.</p>
+          </div>
+          <div class="creator-step">
+            <span class="step-num">02</span>
+            <h2>Set your offer.</h2>
+            <p>Add a one-time deal or a monthly membership, with your photo, bio and links. Change it whenever you like.</p>
+          </div>
+          <div class="creator-step">
+            <span class="step-num">03</span>
+            <h2>Share and get paid.</h2>
+            <p>Put the link in your bio, post or ad. Your dashboard shows each sale and which post brought it in. Payouts go straight to you.</p>
+          </div>
+        </section>
+      </div>
+      <section class="about-close">
+        <h2>Let it air. Let it pay.</h2>
+        <p>Even when a platform demonetizes a video, your audience can still back you directly. Point them to a page that pays you.</p>
+        <a class="primary" href="/login?next=/dashboard/setup">Get your FLAK.it page <span aria-hidden="true">→</span></a>
+      </section>
+    </article>
+  </template>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="profile-menu" class="profile-menu" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

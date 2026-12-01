@@ -1,0 +1,6 @@
+# Store text with LF everywhere (the server is Linux); never touch media.
+* text=auto eol=lf
+*.mp4 binary
+*.webp binary
+*.png binary
+*.ico binary
