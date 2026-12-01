@@ -2,6 +2,7 @@ import { db } from "../db";
 import { appUrl } from "../url";
 import { emailConfigured, sendEmail } from "../email";
 import { hashToken, newToken, normalizeEmail } from "./tokens";
+import { safeNext } from "../viewer";
 
 const LINK_TTL_MS = 15 * 60 * 1000;
 const MAX_LINKS_PER_HOUR = 5;
@@ -12,7 +13,7 @@ export type RequestLinkResult =
   | { ok: false; reason: "invalid_email" | "too_many" };
 
 /** Create a single-use sign-in link and email it. Same result whether or not the account exists. */
-export async function requestLoginLink(rawEmail: string): Promise<RequestLinkResult> {
+export async function requestLoginLink(rawEmail: string, next?: string | null): Promise<RequestLinkResult> {
   const email = normalizeEmail(rawEmail);
   if (!email) return { ok: false, reason: "invalid_email" };
 
@@ -25,7 +26,10 @@ export async function requestLoginLink(rawEmail: string): Promise<RequestLinkRes
   await db.loginToken.create({
     data: { email, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + LINK_TTL_MS) },
   });
-  const link = `${appUrl()}/auth/verify?token=${token}`;
+  const q = new URLSearchParams({ token });
+  const back = safeNext(next);
+  if (back) q.set("next", back);
+  const link = `${appUrl()}/auth/verify?${q}`;
   await sendEmail({
     to: email,
     subject: "Your FLAK.it sign-in link",

@@ -4,7 +4,7 @@ import { Flash } from "@/components/Flash";
 import { createCreatorAction } from "../actions";
 
 export default async function Setup({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const user = await requireUser();
+  const user = await requireUser("/dashboard/setup");
   if (user.creator) redirect("/dashboard");
   const { error } = await searchParams;
   return (

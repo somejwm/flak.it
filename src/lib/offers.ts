@@ -17,7 +17,7 @@ export function slugify(raw: string): string {
     .slice(0, 40) || "deal";
 }
 
-const httpUrl = z
+export const httpUrl = z
   .string()
   .trim()
   .url()

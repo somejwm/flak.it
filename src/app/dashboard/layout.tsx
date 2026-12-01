@@ -14,9 +14,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="dash-top">
         <Brand />
         {user && (
-          <form action={logoutAction}>
-            <button className="btn ghost sm" type="submit">Sign out</button>
-          </form>
+          <div className="dash-top-links">
+            <a className="btn ghost sm" href="/account">Account</a>
+            <form action={logoutAction}>
+              <button className="btn ghost sm" type="submit">Sign out</button>
+            </form>
+          </div>
         )}
       </header>
       {creator && (

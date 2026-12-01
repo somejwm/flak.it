@@ -22,10 +22,10 @@ export async function currentUser() {
   return userForSessionToken(await sessionToken());
 }
 
-/** For dashboard pages: the signed-in user, or a redirect to /login. */
-export async function requireUser() {
+/** For signed-in pages: the user, or a redirect to /login that comes back to `next` afterwards. */
+export async function requireUser(next = "/dashboard") {
   const user = await currentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
   return user;
 }
 
