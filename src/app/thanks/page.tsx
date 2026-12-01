@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { accentStyle } from "@/lib/color";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 
@@ -21,7 +22,7 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   const price = formatPrice(order.amountCents, order.currency, order.offer.kind === "SUBSCRIPTION" ? order.offer.interval : null);
 
   return (
-    <main className="wrap" style={{ ["--accent" as string]: order.creator.accentColor }}>
+    <main className="wrap" style={accentStyle(order.creator.accentColor)}>
       <div className="panel">
         <h1 style={{ marginTop: 0 }}>{paid ? "You're in." : "Payment processing…"}</h1>
         <p>

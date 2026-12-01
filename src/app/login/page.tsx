@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Brand } from "@/components/Brand";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/session";
 import { sendLinkAction } from "./actions";
@@ -16,11 +16,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
   const sp = await searchParams;
   return (
     <main className="wrap">
-      <Link href="/" className="brand">FLAK<span>.it</span></Link>
-      <div className="panel" style={{ marginTop: 24 }}>
+      <header className="site-top"><Brand /></header>
+      <div className="panel">
         {sp.sent ? (
           <>
-            <h1 style={{ marginTop: 0 }}>Check your email</h1>
+            <p className="kicker">Creator sign in</p>
+            <h1>Check your email</h1>
             <p className="muted">We sent you a sign-in link. It works once and expires in 15 minutes.</p>
             {sp.dev && (
               <p className="notice">
@@ -30,7 +31,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
           </>
         ) : (
           <form action={sendLinkAction}>
-            <h1 style={{ marginTop: 0 }}>Sign in or create your page</h1>
+            <p className="kicker">For creators</p>
+            <h1>Sign in or create your page</h1>
             <p className="muted">No password. We'll email you a link.</p>
             {sp.error && <p className="error">{ERRORS[sp.error] ?? "Something went wrong."}</p>}
             <label className="field">

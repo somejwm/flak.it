@@ -6,6 +6,8 @@ import { RESERVED_HANDLES, normalizeHandle } from "@/lib/handles";
 import { Avatar } from "@/components/Avatar";
 import { DealCard, type Utm } from "@/components/DealCard";
 import { sellable } from "@/lib/checkout";
+import { accentStyle } from "@/lib/color";
+import { Brand } from "@/components/Brand";
 
 type Params = Promise<{ handle: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -58,7 +60,7 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
   const others = creator.offers.filter((o) => o.id !== featured?.id);
 
   return (
-    <main className="wrap" style={{ ["--accent" as string]: creator.accentColor }}>
+    <main className="wrap" style={accentStyle(creator.accentColor)}>
       <header className="creator-head">
         <Avatar name={creator.displayName} url={creator.avatarUrl} />
         <h1>
@@ -85,9 +87,10 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
       )}
 
       <footer className="footer">
+        <Brand motto={false} />
         <div>Secure checkout. Cancel subscriptions any time.</div>
         <div style={{ marginTop: 8 }}>
-          <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/">Make your own <b>FLAK.it</b> page</a>
+          <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/#creators">Make your own <b>FLAK.it</b> page</a>
         </div>
       </footer>
     </main>

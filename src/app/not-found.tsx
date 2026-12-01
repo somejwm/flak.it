@@ -1,11 +1,12 @@
-import Link from "next/link";
+import { Brand } from "@/components/Brand";
 
 export default function NotFound() {
   return (
-    <main className="wrap" style={{ textAlign: "center", paddingTop: 80 }}>
-      <h1>Nothing on this frequency.</h1>
+    <main className="wrap center">
+      <header className="site-top"><Brand /></header>
+      <h1 className="display">Nothing on this <em>frequency.</em></h1>
       <p className="muted">That page doesn't exist.</p>
-      <Link className="btn" href="/">Go to FLAK.it</Link>
+      <a className="btn" href="/">Back to FLAK.it</a>
     </main>
   );
 }

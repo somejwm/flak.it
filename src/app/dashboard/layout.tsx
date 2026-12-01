@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { currentUser } from "@/lib/auth/session";
 import { logoutAction } from "@/app/login/actions";
+import { Brand } from "@/components/Brand";
+import { DashNav } from "@/components/DashNav";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard", robots: { index: false } };
@@ -11,21 +12,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="dash">
       <header className="dash-top">
-        <Link href="/dashboard" className="brand">FLAK<span>.it</span></Link>
+        <Brand />
         {user && (
           <form action={logoutAction}>
-            <button className="linkish" type="submit">Sign out</button>
+            <button className="btn ghost sm" type="submit">Sign out</button>
           </form>
         )}
       </header>
       {creator && (
-        <nav className="dash-nav" aria-label="Dashboard">
-          <Link href="/dashboard">Sales</Link>
-          <Link href="/dashboard/deals">Deals</Link>
-          <Link href="/dashboard/page-settings">Page</Link>
-          <Link href="/dashboard/payouts">Payouts</Link>
-          <a href={`/${creator.handle}`} target="_blank" rel="noopener">View page ↗</a>
-        </nav>
+        <DashNav handle={creator.handle} />
       )}
       <main className="dash-main">{children}</main>
     </div>
