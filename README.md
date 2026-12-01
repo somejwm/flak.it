@@ -1,6 +1,14 @@
-# flak.it creator pages
+# flak.it
 
-Creator landing pages at `flak.it/<handle>` that sell one-time deals and subscriptions.
+The FLAK.it website: an independent video site plus creator pages at `flak.it/<handle>` that sell one-time deals and subscriptions.
+
+## How it fits together
+| Path | What | Served by |
+|---|---|---|
+| `site/` | The video site at `flak.it/` (static, hash-routed: `#home`, `#creators`, `#about`…) | Apache, straight from the server's checkout |
+| `src/` | Next.js app: `/login`, `/account`, `/dashboard`, `/<handle>`, `/api/*` | Node (`flakit.service`), behind Apache |
+
+Apache serves `/`, `index.html`, `app.js`, `catalog.js`, `styles.css`, `favicon.ico` and `/assets/` from `site/`, and proxies everything else to the app. One sign-in covers both: the site asks `/api/me` who is signed in and syncs Watch later / History / Following through `/api/me/lists`. Links from the app to `/` must be plain `<a>` (not `next/link`), since `/` isn't an app route.
 
 ## What works now
 - Creator pages (`/thebench`, `/signalloss` from demo seed data), mobile-first, `?offer=<slug>` picks the featured deal, UTM tags recorded on page views and orders.
@@ -9,7 +17,8 @@ Creator landing pages at `flak.it/<handle>` that sell one-time deals and subscri
 - flak.it's own ledger (`src/lib/ledger.ts`): orders, subscriptions, creator balances, hold periods, refunds, disputes; webhook events applied once.
 - Mock provider with a local test checkout, so the whole flow runs with no keys.
 
-- Creator sign-in by emailed link (no passwords), claim a handle, and a dashboard at `/dashboard`: sales totals, sales by UTM source, recent orders, deal editor (one-time or subscription, standard or health category), profile and links, payout setup.
+- Free accounts for everyone (`/account`): profile, purchases and memberships bought with the account's email, and the video site's lists synced across devices.
+- Sign-in by emailed link (no passwords). Creators claim a handle on the same account and a dashboard at `/dashboard`: sales totals, sales by UTM source, recent orders, deal editor (one-time or subscription, standard or health category), profile and links, payout setup.
 - Payout setup through the payment layer: Stripe Connect Express onboarding (mock simulates it). On Stripe, a creator's deals show "Coming soon" until payouts are on.
 
 ## Not built yet
@@ -27,6 +36,14 @@ npm run db:seed
 npm run dev                   # http://localhost:3000/thebench
 npm test                      # unit + ledger tests (needs the database)
 ```
+To work on the video site and app together, the way flak.it serves them, set `APP_URL="http://localhost:8080"` in `.env`, run `npm run dev`, then in a second terminal `npm run dev:site` (needs Python 3) and open http://localhost:8080.
+
+## Deploy
+On the server, as root:
+```bash
+sudo /var/www/flak.it/app/scripts/deploy.sh
+```
+It backs up the database to `/var/backups/`, pulls `main`, installs, applies the Prisma schema (stops if a change would lose data), builds and restarts `flakit.service`. The video site goes live with the pull, as Apache serves `site/` from the checkout.
 
 ## Switching to Stripe (test mode)
 Set `PAYMENT_PROVIDER_MAINSTREAM=stripe`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` in the hosting settings, and point a Stripe webhook at `/api/webhooks/stripe` with events:

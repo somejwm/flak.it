@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:site": "python scripts/devproxy.py site 8080 3000",
     "build": "prisma generate && next build",
     "start": "next start",
     "db:push": "prisma db push",
