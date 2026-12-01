@@ -43,11 +43,30 @@ enum LedgerType {
 
 // A person who can sign in. One user owns at most one creator page for now.
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  createdAt DateTime  @default(now())
-  creator   Creator?
-  sessions  Session[]
+  id          String            @id @default(cuid())
+  email       String            @unique
+  // Free viewer profile. Every account has one; a creator page (Creator) is optional on top.
+  displayName String?
+  avatarUrl   String?
+  createdAt   DateTime          @default(now())
+  creator     Creator?
+  sessions    Session[]
+  listItems   ViewerListItem[]
+}
+
+// The video site's per-viewer lists (Watch later, History, Following), synced from the browser.
+// ref is a video id or channel key from the site's catalog.
+model ViewerListItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // "saved" | "history" | "following"
+  ref       String
+  position  Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, kind, ref])
+  @@index([userId, kind, position])
 }
 
 // Single-use sign-in link. Only a hash of the token is stored.

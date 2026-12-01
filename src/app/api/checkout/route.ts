@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { startCheckout } from "@/lib/checkout";
 import { PaymentConfigError } from "@/lib/payments";
+import { appUrl } from "@/lib/url";
 
 export async function POST(req: Request) {
   const form = await req.formData();
@@ -15,7 +16,8 @@ export async function POST(req: Request) {
         campaign: form.get("utm_campaign") as string | null,
       },
     });
-    return NextResponse.redirect(new URL(url, req.url), 303);
+    // Relative URLs (mock checkout) resolve against the public site, not the address Next listens on.
+    return NextResponse.redirect(new URL(url, `${appUrl()}/`), 303);
   } catch (err) {
     const status = err instanceof PaymentConfigError ? 503 : 400;
     console.error("checkout failed", err);
