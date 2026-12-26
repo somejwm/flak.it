@@ -6,7 +6,20 @@
 <meta name="theme-color" content="#0c0a11">
 <title>FLAK.IT — Let it air.</title>
 <meta name="description" content="Watch independent broadcasts, shorts and original films. Follow creators, publish your work and take a copy from The UGLY Bay.">
-<link rel="icon" href="/assets/flak-v2/art/favicon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="FLAK.IT">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FLAK.IT — Let it air.">
+<meta property="og:description" content="Watch independent broadcasts, shorts and original films. Follow creators, publish your work and take a copy from The UGLY Bay.">
+<meta property="og:url" content="https://flak.it/">
+<meta property="og:image" content="https://flak.it/assets/flak-share.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="FLAK.IT">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://flak.it/assets/flak-share.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/flak-v2/art/favicon.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" sizes="180x180">
 <link rel="preload" as="image" href="/assets/flak-v2/art/frequency.webp">
 <link rel="stylesheet" href="/assets/flak-v2/station.css">
 </head>
@@ -22,7 +35,7 @@
 <button class="icon" data-do="search" aria-label="Search FLAK.IT" title="Search (/)"><i data-i="search"></i></button>
 <button class="icon wideOnly" data-do="library" aria-label="Library" title="Library"><i data-i="bookmark"></i></button>
 <button class="btn subtle wideOnly" data-do="upload"><i data-i="upload"></i> Upload</button>
-<a class="btn solid" href="https://flak.it/login?next=/">Sign in</a>
+<a class="btn solid" id="account" href="/login?next=/">Sign in</a>
 <button class="icon mobileOnly" data-do="menu" aria-label="Menu"><i data-i="menu"></i></button>
 </div>
 </header>
@@ -33,6 +46,6 @@
 <dialog id="panel" aria-labelledby="panelTitle"></dialog>
 <div id="toast" role="status"></div>
 <script src="/assets/flak-v2/api/v1/local.js"></script>
-<script src="/assets/flak-v2/station.js"></script>
+<script src="/assets/flak-v2/station.js?v=2"></script>
 </body>
 </html>

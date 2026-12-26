@@ -109,6 +109,12 @@ export const stripeProvider: PaymentProvider = {
 
     const params: Stripe.Checkout.SessionCreateParams = {
       mode: recurring ? "subscription" : "payment",
+      branding_settings: {
+        background_color: "#0c0a11",
+        button_color: "#b899ff",
+        border_style: "pill",
+        icon: { type: "url", url: "https://flak.it/assets/flak-share.png" },
+      },
       line_items: [lineItem],
       client_reference_id: input.orderId,
       metadata,

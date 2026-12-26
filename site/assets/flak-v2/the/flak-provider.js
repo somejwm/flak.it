@@ -36,4 +36,3 @@ async function connect({endpoint,embedded}={}){
 }
 global.FlakProvider={connect};
 })(window);
-

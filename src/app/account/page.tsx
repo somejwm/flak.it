@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
-import { Brand } from "@/components/Brand";
+import { SignOut, SiteHeader, SiteFooter, StationLabel } from "@/components/Brand";
 import { Avatar } from "@/components/Avatar";
 import { formatPrice } from "@/lib/money";
 import { nameFor, purchasesFor } from "@/lib/viewer";
@@ -19,19 +19,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const name = nameFor(user);
 
   return (
-    <div className="dash">
-      <header className="dash-top">
-        <Brand />
-        <form action="/api/auth/logout" method="post">
-          <button className="btn ghost sm" type="submit">Sign out</button>
-        </form>
-      </header>
+    <>
+      <SiteHeader tools={<SignOut />} />
 
       <main className="dash-main account">
         <section className="account-head">
           <Avatar name={name} url={user.avatarUrl} />
           <div>
-            <p className="kicker">Your free account</p>
+            <StationLabel>Your account</StationLabel>
             <h1>{name}</h1>
             <p className="muted small">{user.email}</p>
           </div>
@@ -111,6 +106,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           </div>
         )}
       </main>
-    </div>
+      <SiteFooter />
+    </>
   );
 }

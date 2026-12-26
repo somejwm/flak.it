@@ -23,7 +23,47 @@ const btn=(action,content,id='',cl='btn subtle',label='')=>`<button class="${cl}
 const time=n=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 const read=key=>{try{let a=JSON.parse(localStorage.getItem('flak-'+key)||'[]');return Array.isArray(a)?a.filter(s=>typeof s==='string'):[]}catch{return []}};
 const state={saved:read('saved'),following:read('following'),history:read('history')};
-function persist(key){try{localStorage.setItem('flak-'+key,JSON.stringify(state[key]))}catch{toast('Storage is unavailable. Changes last for this visit.')} }
+let viewer = null, synced = false, pending = Promise.resolve();
+const localOnly = id => id.startsWith('local-');
+function persist(key) {
+ const refs = state[key].slice(0, key === 'history' ? 100 : 200);
+ state[key] = refs;
+ // Keep private uploads on this device. Account lists come from the server on each visit.
+ try {
+  localStorage.setItem('flak-'+key, JSON.stringify(synced ? refs.filter(localOnly) : refs));
+ } catch { toast('Storage is unavailable. Changes last for this visit.'); }
+ if (!synced) return;
+ const body = JSON.stringify({ [key]: refs.filter(id => !localOnly(id)) });
+ pending = pending.then(async () => {
+  const response = await fetch('/api/me/lists', {
+   method: 'PUT', headers: {'Content-Type':'application/json'}, body, keepalive: true
+  });
+  if (!response.ok) throw Error('Save failed');
+ }).catch(() => toast('Could not sync your library. Please try again.'));
+}
+
+async function loadViewer() {
+ const session = await fetch('/api/me', {cache:'no-store'});
+ if (!session.ok) return;
+ const account = await session.json();
+ if (!account.signedIn) return;
+ viewer = account;
+ const link = $('#account');
+ link.href = account.creator ? '/dashboard' : '/account';
+ link.textContent = account.creator ? 'Dashboard' : 'Account';
+ if (route === 'creators' || route === 'home') refresh();
+
+ const response = await fetch('/api/me/lists', {cache:'no-store'});
+ if (!response.ok) return;
+ const remote = await response.json();
+ synced = true;
+ for (const key of Object.keys(state)) {
+  const guest = state[key];
+  state[key] = [...new Set([...guest, ...remote[key]])].slice(0, key === 'history' ? 100 : 200);
+  if (guest.some(id => !localOnly(id))) persist(key);
+ }
+ if (route !== 'watch') refresh();
+}
 let toastTimer;
 function toast(msg){clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 const feed=window.FLAK_LOCAL, people=Object.fromEntries(feed.channels.map(c=>[c.id,c]));
@@ -77,7 +117,7 @@ function adGrid(){
  return `<div class="ads">${campaigns.map(([id,name,line])=>`<button class="ad" data-do="ad" data-id="${id}"><img src="/assets/flak-v2/art/${id}.webp" alt="" loading="lazy"><span>${name} ${I('arrow')}</span><small>${line}</small></button>`).join('')}</div>`
 }
 function creators(){
- return `<section class="create"><div><div class="eyebrow">${I('radio')} FLAK for creators</div><h2>Let it air. <em>Let it pay.</em></h2><p>Claim your page. Offer memberships or a one-time deal.</p><a class="btn solid" href="https://flak.it/login?next=/dashboard/setup">Get your page ${I('arrow')}</a></div></section>`
+ return `<section class="create"><div><div class="eyebrow">${I('radio')} FLAK for creators</div><h2>Let it air. <em>Let it pay.</em></h2><p>Claim your page. Offer memberships or a one-time deal.</p><a class="btn solid" href="${viewer?.creator?'/dashboard':'/dashboard/setup'}">${viewer?.creator?'Creator dashboard':'Get your page'} ${I('arrow')}</a></div></section>`
 }
 function home(){
  return hero()+`<div class="content">${featuredGrid()}${section('Shorts',grid(ids(['pinkcoin','asmr','gears-of-sore','airplank','married-to-the-gym','whistle-twice-reprise','short-glow']),true,true),more('shorts'),'eq')}
@@ -110,7 +150,7 @@ function view(){
  const extra=key==='dist'?'<a class="btn glass" href="/assets/flak-v2/the/index.html">Open THE player ↗</a><a class="more" href="https://the.dist.net/">the.dist.net ↗</a>':key==='violetly'?'<a class="btn glass" href="https://ugly.media/bay/#violetly">VioletLy on The UGLY Bay ↗</a>':'';
  return page(c.name,`<div class="actions profileTools">${follow(c.id)}${extra}</div>`+grid(catalog.filter(x=>x.channel===c.id)),c.bio,'Channel')}
  case 'about':return page('Who gets to be heard?',`<div class="essay"><p>A station used to need a tower, a license and somebody willing to pay the electricity bill. Now one person with a phone can cover a protest, shoot a comedy or put a song out before breakfast.</p><p>Then one button can make it disappear.</p><p>FLAK.IT gives independent creators a page of their own, a way to get paid, and a place for people to find them again. At The UGLY Bay, the audience can keep a copy of the work its creators choose to share.</p><a class="btn solid" href="#creators">Let it air. ${I('arrow')}</a></div>`,'','About FLAK.IT');
- case 'creators':return `<div class="content page">${creators()}<div class="essay"><h2>Your post gets the views. Your page gets paid.</h2><p>Choose a handle at flak.it/you, set up a membership or a one-time offer, and share your link with your audience.</p><div class="actions"><a class="btn glass" href="https://flak.it/dashboard">Creator dashboard ↗</a><a class="more" href="https://flak.it/login?next=/dashboard">Sign in ↗</a></div></div></div>`;
+ case 'creators':return `<div class="content page">${creators()}<div class="essay"><h2>Your post gets the views. Your page gets paid.</h2><p>Choose a handle at flak.it/you, set up a membership or a one-time offer, and share your link with your audience.</p><div class="actions">${viewer?'<a class="more" href="/account">Your account ↗</a>':'<a class="more" href="/login?next=/dashboard">Sign in to your dashboard ↗</a>'}</div></div></div>`;
  case 'live':return page('Live streams',grid([find('studio-live')]),'No active broadcasts in this catalog. Preview the late transmission from Dead Air Collective.');
  case 'topic':case 'search':{
  const list=route==='search'?matches(key):catalog.filter(x=>x.topic===key);
@@ -173,7 +213,7 @@ function navigate(){
  if(prev!=='watch')window.scrollTo(0,0)
 }
 function menu(full){
- show(`<h2>${full?'FLAK.IT':'Library'}</h2><div class="menu">${full?$('.links').innerHTML:''}${libraryNav()}${btn('upload',I('upload')+'Upload')}<a href="#about">About FLAK</a>${full?'':'<a href="/assets/flak-v2/the/index.html">Open THE player ↗</a>'}</div>`,'Navigation')
+ show(`<h2>${full?'FLAK.IT':'Library'}</h2><div class="menu">${full?$('.links').innerHTML:''}${viewer?'<a href="/account">Your account</a>':''}${viewer?.creator?'<a href="/dashboard">Creator dashboard</a>':''}${libraryNav()}${btn('upload',I('upload')+'Upload')}<a href="#about">About FLAK</a>${full?'':'<a href="/assets/flak-v2/the/index.html">Open THE player ↗</a>'}</div>`,'Navigation')
 }
 function search(){
  show(`<form id="search">${I('search')}<input aria-label="Search videos and channels" placeholder="Search titles, channels, topics" autocomplete="off" autofocus maxlength="120"></form><div id="results"></div>`,'Search FLAK.IT','searchBox');
@@ -265,5 +305,5 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',navigate);
 main.innerHTML='';
 navigate();
+loadViewer().catch(() => { if (viewer) toast('Library sync unavailable.'); });
 readUploads().then(()=>{if(['history','saved','uploads','search'].includes(route)||route==='channel'&&key==='you'||route==='watch'&&key.startsWith('local-'))navigate()}).catch(()=>{if(route==='uploads')toast('Browser storage is unavailable.')});
-

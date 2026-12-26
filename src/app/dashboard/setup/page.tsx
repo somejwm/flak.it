@@ -1,3 +1,4 @@
+import { StationLabel } from "@/components/Brand";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { Flash } from "@/components/Flash";
@@ -9,7 +10,8 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const { error } = await searchParams;
   return (
     <form action={createCreatorAction} className="panel narrow">
-      <h1 style={{ marginTop: 0 }}>Claim your page</h1>
+      <StationLabel>FLAK for creators</StationLabel>
+      <h1>Claim your page</h1>
       <Flash error={error} />
       <label className="field">
         Your page address

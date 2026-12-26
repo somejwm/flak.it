@@ -1,22 +1,32 @@
 import Link from "next/link";
+import { CopyLink } from "@/components/CopyLink";
 import { requireCreator } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/money";
 import { salesSummary } from "@/lib/sales";
-import { payoutProvider } from "@/lib/payouts";
+import { checkoutAvailable, providerForSlot } from "@/lib/payments";
 
 const money = (c: number) => formatPrice(c);
 
 export default async function DashboardHome() {
   const { creator } = await requireCreator();
   const s = await salesSummary(creator);
-  const needsPayouts = Boolean(payoutProvider()) && !creator.payoutsEnabled;
+  const available = checkoutAvailable("mainstream");
+  const needsPayouts = providerForSlot("mainstream").splitsPayouts && !creator.payoutsEnabled;
 
   return (
     <>
-      <h1>Sales</h1>
-      {needsPayouts && (
+      <div className="row-between">
+        <h1>Sales</h1>
+        <div className="row-actions">
+          <a className="page-url" href={`/${creator.handle}`}>flak.it/{creator.handle}</a>
+          <CopyLink path={`/${creator.handle}`} />
+        </div>
+      </div>
+      {!available ? (
+        <p className="notice">Standard checkout is offline. You can still create deals and share your page. Buyers will see “Coming soon”.</p>
+      ) : needsPayouts && (
         <div className="notice">
-          Your page can't take payments until payouts are set up. <Link href="/dashboard/payouts">Set up payouts</Link>
+          Set up payouts to accept standard payments. <Link href="/dashboard/payouts">Set up payouts</Link>
         </div>
       )}
 
@@ -28,9 +38,9 @@ export default async function DashboardHome() {
       </div>
 
       <h2>Where buyers come from</h2>
-      <p className="muted small">Add <code>?utm_source=tiktok</code> (or instagram, youtube…) to the link in each post or ad to see it here.</p>
+      <p className="muted small">Track each post with <code>?utm_source=instagram</code> on your page link or <code>&amp;utm_source=instagram</code> on a deal link.</p>
       {s.sources.length === 0 ? (
-        <p className="muted">No visits yet. Share flak.it/{creator.handle} to get started.</p>
+        <p className="empty">No visits yet. Share your page or <Link href="/dashboard/deals">choose a deal to share</Link>.</p>
       ) : (
         <div className="table-wrap">
           <table>
@@ -52,7 +62,7 @@ export default async function DashboardHome() {
 
       <h2>Recent orders</h2>
       {s.recent.length === 0 ? (
-        <p className="muted">No orders yet.</p>
+        <p className="empty">No orders yet.</p>
       ) : (
         <div className="table-wrap">
           <table>

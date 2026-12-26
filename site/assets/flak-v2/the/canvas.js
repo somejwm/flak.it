@@ -124,4 +124,3 @@ $('form').onsubmit=e=>{e.preventDefault();command(input.value);input.value=''};
 screenEl.onplay=()=>{if(reply.textContent.startsWith('Ready. Press play'))remark()};
 screenEl.onerror=()=>{$('#unavailable').textContent='Playback failed. Try a different title or browser.'};
 start();
-

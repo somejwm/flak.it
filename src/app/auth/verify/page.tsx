@@ -1,4 +1,4 @@
-import { Brand } from "@/components/Brand";
+import { SiteHeader, SiteFooter, StationLabel } from "@/components/Brand";
 
 export const metadata = { title: "Sign in", robots: { index: false } };
 
@@ -7,14 +7,18 @@ export const metadata = { title: "Sign in", robots: { index: false } };
 export default async function Verify({ searchParams }: { searchParams: Promise<{ token?: string; next?: string }> }) {
   const { token, next } = await searchParams;
   return (
-    <main className="wrap">
-      <header className="site-top"><Brand /></header>
-      <form action="/api/auth/verify" method="post" className="panel" style={{ textAlign: "center" }}>
-        <input type="hidden" name="token" value={token ?? ""} />
-        {next && <input type="hidden" name="next" value={next} />}
-        <h1>Sign in to FLAK.it</h1>
-        <button className="btn block" type="submit">Continue</button>
-      </form>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="wrap auth">
+        <form action="/api/auth/verify" method="post" className="panel">
+          <input type="hidden" name="token" value={token ?? ""} />
+          {next && <input type="hidden" name="next" value={next} />}
+          <StationLabel>Confirm sign-in</StationLabel>
+          <h1>Sign in to FLAK.IT</h1>
+          <button className="btn block" type="submit">Continue</button>
+        </form>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

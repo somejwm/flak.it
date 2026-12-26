@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requireCreator } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/money";
+import { checkoutAvailable } from "@/lib/payments";
 import { creatorBalance } from "@/lib/ledger";
 import { payoutDashboardUrl, payoutProvider } from "@/lib/payouts";
 import { Flash } from "@/components/Flash";
@@ -24,7 +25,9 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
 
       <div className="panel">
         <h2 style={{ marginTop: 0 }}>Standard deals</h2>
-        {!provider ? (
+        {!checkoutAvailable("mainstream") ? (
+          <p className="muted">FLAK.IT hasn’t enabled standard payments yet. Payout setup will be available here when payments go live.</p>
+        ) : !provider ? (
           <p className="muted">Payouts for standard deals are handled by FLAK.it from its ledger with the current payment setup.</p>
         ) : creator.payoutsEnabled ? (
           <>
@@ -49,7 +52,9 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
       {(healthDeals > 0 || balance.owedCents !== 0) && (
         <div className="panel" style={{ marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>Paid by FLAK.it</h2>
-          <p className="muted">Health-product sales go through a separate processor. FLAK.it holds your share for a set period, then pays you out.</p>
+          <p className="muted">{checkoutAvailable("highRisk")
+            ? "Health-product sales go through a separate processor. FLAK.IT holds your share for a set period, then pays you out."
+            : "Health-product checkout is currently unavailable. Buyers will see “Coming soon”."}</p>
           <div className="tiles">
             <div className="tile"><div className="tile-label">Owed to you</div><div className="tile-value">{formatPrice(balance.owedCents)}</div></div>
             <div className="tile"><div className="tile-label">Ready to pay out</div><div className="tile-value">{formatPrice(balance.availableCents)}</div></div>

@@ -7,12 +7,13 @@ import { Avatar } from "@/components/Avatar";
 import { DealCard, type Utm } from "@/components/DealCard";
 import { sellable } from "@/lib/checkout";
 import { accentStyle } from "@/lib/color";
-import { Brand } from "@/components/Brand";
+import { SiteFooter, SiteHeader } from "@/components/Brand";
+import { cache } from "react";
 
 type Params = Promise<{ handle: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-async function loadCreator(rawHandle: string) {
+const loadCreator = cache(async (rawHandle: string) => {
   const handle = normalizeHandle(decodeURIComponent(rawHandle));
   if (RESERVED_HANDLES.has(handle)) return null;
   return db.creator.findUnique({
@@ -22,22 +23,28 @@ async function loadCreator(rawHandle: string) {
       links: { orderBy: { sortOrder: "asc" } },
     },
   });
-}
+});
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+type PageProps = { params: Params; searchParams: Search };
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const creator = await loadCreator((await params).handle);
   if (!creator) return { title: "Not found" };
-  const deal = creator.offers[0];
+  const wanted = one((await searchParams).offer);
+  const deal = creator.offers.find(o => o.slug === wanted);
+  const title = deal ? `${deal.title} · ${creator.displayName}` : creator.displayName;
+  const description = deal?.description || creator.bio || `Offers from ${creator.displayName} on FLAK.IT`;
+  const images = [{ url: "/assets/flak-share.png", width: 1080, height: 1080, alt: "FLAK.IT" }];
   return {
-    title: creator.displayName,
-    description: deal ? `${deal.title} from ${creator.displayName}` : creator.bio,
-    openGraph: { title: `${creator.displayName} on FLAK.it`, description: creator.bio, type: "profile" },
+    title,
+    description,
+    openGraph: { title, description, type: "profile", siteName: "FLAK.IT", images },
+    twitter: { card: "summary", title, description, images },
   };
 }
 
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-export default async function CreatorPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+export default async function CreatorPage({ params, searchParams }: PageProps) {
   const creator = await loadCreator((await params).handle);
   if (!creator) notFound();
   const sp = await searchParams;
@@ -60,39 +67,38 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
   const others = creator.offers.filter((o) => o.id !== featured?.id);
 
   return (
-    <main className="wrap" style={accentStyle(creator.accentColor)}>
-      <header className="creator-head">
-        <Avatar name={creator.displayName} url={creator.avatarUrl} />
-        <h1>
-          {creator.displayName}
-          {creator.verified && <span className="tick" title="Verified">✔</span>}
-        </h1>
-        {creator.bio && <p>{creator.bio}</p>}
-      </header>
+    <>
+      <SiteHeader tools={<a className="btn ghost sm" href="/account">My account</a>} />
+      <main className="store" style={accentStyle(creator.accentColor)}>
+        <header className="creator-head">
+          <Avatar name={creator.displayName} url={creator.avatarUrl} />
+          <p className="handle">@{creator.handle}</p>
+          <h1>
+            {creator.displayName}
+            {creator.verified && <span className="tick" title="Verified">✔</span>}
+          </h1>
+          {creator.bio && <p>{creator.bio}</p>}
+        </header>
 
-      {featured ? <DealCard offer={featured} featured utm={utm} disabled={!sellable(creator, featured)} /> : <p className="muted">No deals yet.</p>}
+        <div className="offers">
+          {featured ? <DealCard offer={featured} featured utm={utm} disabled={!sellable(creator, featured)} /> : <p className="muted">No deals yet.</p>}
 
-      {others.length > 0 && (
-        <section aria-label="More deals">
-          {others.map((o) => <DealCard key={o.id} offer={o} utm={utm} disabled={!sellable(creator, o)} />)}
-        </section>
-      )}
-
-      {creator.links.length > 0 && (
-        <nav className="links" aria-label="Links">
-          {creator.links.map((l) => (
-            <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
-          ))}
-        </nav>
-      )}
-
-      <footer className="footer">
-        <Brand motto={false} />
-        <div>Secure checkout. Cancel subscriptions any time.</div>
-        <div style={{ marginTop: 8 }}>
-          <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/#creators">Make your own <b>FLAK.it</b> page</a>
+          {others.length > 0 && (
+            <section aria-label="More deals">
+              <h2 className="more-title">More from {creator.displayName}</h2>
+              {others.map((o) => <DealCard key={o.id} offer={o} utm={utm} disabled={!sellable(creator, o)} />)}
+            </section>
+          )}
         </div>
-      </footer>
-    </main>
+        {creator.links.length > 0 && (
+          <nav className="links" aria-label="Links">
+            {creator.links.map((l) => (
+              <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>
+            ))}
+          </nav>
+        )}
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { SiteHeader, StationLabel } from "@/components/Brand";
+import { accentStyle } from "@/lib/color";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
@@ -35,23 +37,26 @@ export default async function MockCheckout({ searchParams }: { searchParams: Pro
   const price = formatPrice(order.amountCents, order.currency, order.offer.kind === "SUBSCRIPTION" ? order.offer.interval : null);
 
   return (
-    <main className="wrap">
-      <div className="notice">Test checkout. No real money moves. Slot: {order.slot}, provider: {order.provider}.</div>
-      <form action={pay} className="panel">
-        <input type="hidden" name="orderId" value={order.id} />
-        <div className="muted small">{order.creator.displayName}</div>
-        <h1 style={{ margin: "4px 0 8px" }}>{order.offer.title}</h1>
-        <div className="price">{price}</div>
-        <label className="small muted" style={{ display: "block", marginTop: 18 }}>
-          Email
-          <input name="email" type="email" defaultValue="buyer@example.com"
-            style={{ display: "block", width: "100%", marginTop: 6, padding: 12, borderRadius: 12, border: "1px solid var(--line)", background: "var(--panel-2)", color: "var(--text)", font: "inherit" }} />
-        </label>
-        <div className="row" style={{ marginTop: 18 }}>
-          <a className="btn ghost" href={`/${order.creator.handle}`}>Cancel</a>
-          <button className="btn" type="submit">Pay {price}</button>
-        </div>
-      </form>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="wrap" style={accentStyle(order.creator.accentColor)}>
+        <div className="notice">Test checkout. No real money moves. Slot: {order.slot}, provider: {order.provider}.</div>
+        <form action={pay} className="panel">
+          <input type="hidden" name="orderId" value={order.id} />
+          <StationLabel>Checkout</StationLabel>
+          <div className="muted">{order.creator.displayName}</div>
+          <h1 style={{ margin: "4px 0 8px" }}>{order.offer.title}</h1>
+          <div className="price">{price}</div>
+          <label className="field">
+            Email
+            <input name="email" type="email" defaultValue="buyer@example.com" />
+          </label>
+          <div className="row" style={{ marginTop: 18 }}>
+            <a className="btn ghost" href={`/${order.creator.handle}?offer=${order.offer.slug}`}>Cancel</a>
+            <button className="btn" type="submit">Pay {price}</button>
+          </div>
+        </form>
+      </main>
+    </>
   );
 }
