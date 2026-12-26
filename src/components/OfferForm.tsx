@@ -18,7 +18,7 @@ export const EMPTY_OFFER: OfferFormValues = {
 
 export function OfferForm({ offer }: { offer: OfferFormValues }) {
   return (
-    <form action={saveOfferAction} className="panel">
+    <form action={saveOfferAction} className="panel offer-editor">
       {offer.id && <input type="hidden" name="id" value={offer.id} />}
       <label className="field">
         Title
@@ -34,7 +34,7 @@ export function OfferForm({ offer }: { offer: OfferFormValues }) {
       </label>
 
       <fieldset className="field">
-        <legend>Type</legend>
+        <legend>Payment type</legend>
         <label className="choice"><input type="radio" name="kind" value="ONE_TIME" defaultChecked={offer.kind === "ONE_TIME"} /> One-time payment</label>
         <label className="choice"><input type="radio" name="kind" value="SUBSCRIPTION" defaultChecked={offer.kind === "SUBSCRIPTION"} /> Subscription</label>
       </fieldset>

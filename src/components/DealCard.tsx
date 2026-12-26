@@ -30,13 +30,13 @@ export function DealCard({ offer, featured, utm, disabled }: { offer: DealCardOf
       )}
       {featured ? (
         <>
-          <div className="price" style={{ marginTop: 14 }}>{price}{offer.kind === "ONE_TIME" && <span className="muted small"> one time</span>}</div>
-          <button className="btn block" type="submit" disabled={disabled}>{disabled ? "Coming soon" : cta}</button>
+          <div className="price">{price}{offer.kind === "ONE_TIME" && <span className="muted small"> one time</span>}</div>
+          <button className="btn block" type="submit" disabled={disabled}>{disabled ? "Coming soon" : <>{cta} <span aria-hidden="true">→</span></>}</button>
         </>
       ) : (
         <div className="deal-row">
           <div className="price">{price}</div>
-          <button className="btn" type="submit" disabled={disabled}>{disabled ? "Soon" : cta}</button>
+          <button className="btn" type="submit" disabled={disabled}>{disabled ? "Coming soon" : cta}</button>
         </div>
       )}
     </form>

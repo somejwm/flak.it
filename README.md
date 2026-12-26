@@ -10,6 +10,11 @@ The FLAK.it website: an independent video site plus creator pages at `flak.it/<h
 
 Apache serves `/`, `index.html`, `app.js`, `catalog.js`, `styles.css`, `favicon.ico` and `/assets/` from `site/`, and proxies everything else to the app. One sign-in covers both: the site asks `/api/me` who is signed in and syncs Watch later / History / Following through `/api/me/lists`. Links from the app to `/` must be plain `<a>` (not `next/link`), since `/` isn't an app route.
 
+## Station design and icons
+The current homepage loads `site/assets/flak-v2/station.css`, `station.js` and the catalog in `api/v1/`. The same release files feed THE player. Keep `.torrent` files binary. The top-level `site/app.js`, `site/styles.css` and `site/catalog.js` remain available for older cached pages.
+
+The station uses `site/assets/flak-v2/art/favicon.svg`. Next.js uses `src/app/icon.svg` and `src/app/apple-icon.png`. Update both sets alongside `site/favicon.ico` and `site/assets/apple-touch-icon.png`. The square `site/assets/flak-share.png` supplies homepage and creator link previews and the Stripe Checkout icon. Run the combined development proxy to serve both parts on one origin.
+
 ## What works now
 - Creator pages (`/thebench`, `/signalloss` from demo seed data), mobile-first, `?offer=<slug>` picks the featured deal, UTM tags recorded on page views and orders.
 - Provider-agnostic payment layer (`src/lib/payments`): two slots, **mainstream** (Stripe or mock) and **highRisk** (Authorize.net stub or mock). Offers tagged `HEALTH` always go to the high-risk slot; Stripe is refused there.
@@ -18,7 +23,7 @@ Apache serves `/`, `index.html`, `app.js`, `catalog.js`, `styles.css`, `favicon.
 - Mock provider with a local test checkout, so the whole flow runs with no keys.
 
 - Free accounts for everyone (`/account`): profile, purchases and memberships bought with the account's email, and the video site's lists synced across devices.
-- Sign-in by emailed link (no passwords). Creators claim a handle on the same account and a dashboard at `/dashboard`: sales totals, sales by UTM source, recent orders, deal editor (one-time or subscription, standard or health category), profile and links, payout setup.
+- Sign-in by emailed link (no passwords). Creators claim a handle on the same account and a dashboard at `/dashboard` with copyable page and deal links, sales totals, sales by UTM source, recent orders, deal editor (one-time or subscription, standard or health category), profile and links, payout setup.
 - Payout setup through the payment layer: Stripe Connect Express onboarding (mock simulates it). On Stripe, a creator's deals show "Coming soon" until payouts are on.
 
 ## Not built yet

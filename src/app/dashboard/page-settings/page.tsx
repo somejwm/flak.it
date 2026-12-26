@@ -1,3 +1,4 @@
+import { CopyLink } from "@/components/CopyLink";
 import { db } from "@/lib/db";
 import { requireCreator } from "@/lib/auth/session";
 import { Flash } from "@/components/Flash";
@@ -10,8 +11,13 @@ export default async function PageSettings({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <h1>Your page</h1>
-      <p className="muted">flak.it/{creator.handle}</p>
+      <div className="row-between">
+        <h1>Your page</h1>
+        <div className="row-actions">
+          <a className="page-url" href={`/${creator.handle}`}>flak.it/{creator.handle}</a>
+          <CopyLink path={`/${creator.handle}`} />
+        </div>
+      </div>
       <Flash {...sp} />
 
       <form action={saveProfileAction} className="panel">
@@ -29,7 +35,7 @@ export default async function PageSettings({ searchParams }: { searchParams: Pro
             Photo URL
             <input name="avatarUrl" type="url" placeholder="https://…" defaultValue={creator.avatarUrl ?? ""} />
           </label>
-          <label className="field" style={{ flex: "0 0 120px" }}>
+          <label className="field" data-color>
             Colour
             <input name="accentColor" type="color" defaultValue={creator.accentColor} />
           </label>

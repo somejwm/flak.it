@@ -1,7 +1,7 @@
 import type { PaymentProvider, ProviderId, Slot } from "./types";
 import { PaymentConfigError } from "./types";
 import { stripeProvider } from "./stripe";
-import { mockProvider } from "./mock";
+import { mockAllowed, mockProvider } from "./mock";
 import { authorizeNetProvider } from "./authorizenet";
 
 export * from "./types";
@@ -30,6 +30,12 @@ export function providerIdForSlot(slot: Slot, env: NodeJS.ProcessEnv = process.e
     throw new PaymentConfigError(`Provider "${raw}" is not allowed in the ${slot} slot.`);
   }
   return id;
+}
+
+/** Don't offer a checkout or onboarding button for a disabled test processor or unfinished adapter. */
+export function checkoutAvailable(slot: Slot): boolean {
+  const id = providerIdForSlot(slot);
+  return id === "mock" ? mockAllowed() : id !== "authorizenet";
 }
 
 export function providerForSlot(slot: Slot): PaymentProvider {

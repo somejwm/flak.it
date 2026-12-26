@@ -1,3 +1,4 @@
+import { SiteHeader, StationLabel } from "@/components/Brand";
 import Link from "next/link";
 import { accentStyle } from "@/lib/color";
 import { db } from "@/lib/db";
@@ -14,7 +15,16 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
 
   if (!order) {
     return (
-      <main className="wrap"><div className="panel"><h1>Thanks!</h1><p className="muted">We couldn't find that order.</p></div></main>
+      <>
+        <SiteHeader />
+        <main className="wrap">
+          <div className="panel">
+            <h1>Order unavailable</h1>
+            <p className="muted">We couldn't find that order.</p>
+            <Link className="btn" href="/account">Your purchases</Link>
+          </div>
+        </main>
+      </>
     );
   }
 
@@ -22,19 +32,23 @@ export default async function Thanks({ searchParams }: { searchParams: Promise<{
   const price = formatPrice(order.amountCents, order.currency, order.offer.kind === "SUBSCRIPTION" ? order.offer.interval : null);
 
   return (
-    <main className="wrap" style={accentStyle(order.creator.accentColor)}>
-      <div className="panel">
-        <h1 style={{ marginTop: 0 }}>{paid ? "You're in." : "Payment processing…"}</h1>
-        <p>
-          <strong>{order.offer.title}</strong> from {order.creator.displayName}, {price}.
-        </p>
-        <p className="muted">
-          {paid
-            ? `Payment confirmed${order.buyerEmail ? ` for ${order.buyerEmail}` : ""}.`
-            : "This usually takes a few seconds. Refresh this page to check."}
-        </p>
-        <Link className="btn ghost" style={{ display: "inline-block", marginTop: 8 }} href={`/${order.creator.handle}`}>Back to {order.creator.displayName}</Link>
-      </div>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="wrap" style={accentStyle(order.creator.accentColor)}>
+        <div className="panel">
+          <StationLabel>Order status</StationLabel>
+          <h1>{paid ? "You're in." : "Payment processing…"}</h1>
+          <p>
+            <strong>{order.offer.title}</strong> from {order.creator.displayName}, {price}.
+          </p>
+          <p className="muted">
+            {paid
+              ? `Payment confirmed${order.buyerEmail ? ` for ${order.buyerEmail}` : ""}.`
+              : "This usually takes a few seconds. Refresh this page to check."}
+          </p>
+          <Link className="btn" href={`/${order.creator.handle}`}>Back to {order.creator.displayName}</Link>
+        </div>
+      </main>
+    </>
   );
 }

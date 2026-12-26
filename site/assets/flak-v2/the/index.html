@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a22">
+<title>THE · FLAK.IT</title>
+<link rel="icon" href="/assets/flak-v2/art/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" sizes="180x180">
+<link rel="stylesheet" href="canvas.css">
+</head>
+<body>
+<main>
+<section class="stage">
+<header><a href="https://the.dist.net/" class="wordmark">THE<i>.</i></a><span>The Human Experience</span><a id="source" href="/">FLAK.IT ↗</a></header>
+<div class="picture"><video id="screen" controls playsinline preload="metadata" aria-label="Selected video"></video><span id="unavailable" role="alert"></span></div>
+<div class="details"><div><a href="#" id="channel"></a><h1 id="title">Tuning in…</h1></div>
+<div class="control"><button id="prev" title="Previous video" aria-label="Previous video">←</button><button id="next" title="Next video" aria-label="Next video">→</button></div></div>
+<div class="below"><span id="format"></span><a id="origin" href="/">Open in FLAK ↗</a></div>
+</section>
+<section class="canvas">
+<div class="row"><div class="label" id="mode">Provider 01 &nbsp; / &nbsp; FLAK.IT</div><button id="browse">All titles</button></div>
+<div class="host" aria-label="Choose host"><button id="aimee" aria-pressed="true">Aimee</button><button id="chad" aria-pressed="false">Chad.bb</button></div>
+<div class="line"><div id="byline" class="label">sis. &nbsp; Aimee</div><p id="reply" aria-live="polite">Finding the signal.</p></div>
+<div class="results"><div class="row"><span id="heading" class="label">Playing next</span><span id="count"></span></div><div class="tracks" id="list"></div></div>
+<div class="input">
+<div id="choices"><button>Play Vio.Let</button><button>Find comedy</button><button>Next</button><button>Help</button></div>
+<form><input id="prompt" aria-label="Search or control playback" maxlength="150" placeholder="Tell me what to play…" autocomplete="off"><button type="submit" aria-label="Submit command">↑</button></form>
+<div class="foot"><span id="status">Connecting to FLAK.IT</span><span>Scripted hosts</span></div></div>
+</section>
+</main>
+<script src="flak-provider.js"></script><script src="canvas.js"></script>
+</body></html>
