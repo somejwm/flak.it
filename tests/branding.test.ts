@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { shareImage } from "@/lib/brand";
 import { sellable } from "@/lib/checkout";
 import { stripeProvider } from "@/lib/payments/stripe";
 
@@ -12,17 +13,41 @@ vi.mock("stripe", () => ({
 }));
 
 describe("FLAK.IT site and checkout", () => {
-  it("ships the same icon and share image on both sides of the site", () => {
+  it("keeps the station, app and legacy logos in sync", () => {
     const home = readFileSync("site/index.html", "utf8");
-    const svg = readFileSync("site/assets/flak-v2/art/favicon.svg", "utf8").trim();
-    expect(readFileSync("src/app/icon.svg", "utf8").trim()).toEqual(svg);
+    const logo = readFileSync("site/assets/flak-v2/art/flak.svg", "utf8");
+    expect(logo).toContain('viewBox="176 108 1216 280"');
+    expect(readFileSync("public/brand/flak-logo.svg", "utf8")).toBe(logo);
+    expect(readFileSync("site/assets/flak-logo.svg", "utf8")).toBe(logo);
+    expect(home.match(/art\/flak\.svg\?v=uplay/g)).toHaveLength(2);
+    const player = readFileSync("site/assets/flak-v2/the/index.html", "utf8");
+    expect(player).toContain('src="../art/u-play.svg"');
+    expect(readFileSync("site/assets/flak-v2/art/u-play.svg", "utf8")).toContain("FLAK.IT U-Play");
+    for (const page of [home, player]) {
+      expect(page).toContain('art/favicon.svg?v=uplay');
+      expect(page).toContain('apple-touch-icon.png?v=uplay');
+      expect(page).toContain(`property="og:image" content="https://flak.it${shareImage.url}"`);
+      expect(page).toContain(`name="twitter:image" content="https://flak.it${shareImage.url}"`);
+    }
+  });
+
+  it("ships the square U-Play icons, full social card and multi-size favicon", () => {
+    const svg = readFileSync("site/assets/flak-v2/art/favicon.svg", "utf8");
+    expect(readFileSync("src/app/icon.svg", "utf8")).toBe(svg);
+    expect(readFileSync("site/assets/flak-favicon.svg", "utf8")).toBe(svg);
     expect(readFileSync("site/assets/apple-touch-icon.png")).toEqual(readFileSync("src/app/apple-icon.png"));
-    expect(home).toContain('content="https://flak.it/assets/flak-share.png"');
-    const png = readFileSync("site/assets/flak-share.png");
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1080]);
+    for (const [name, size] of [["apple-touch-icon", 180], ["flak-icon", 512], ["flak-share", 1080]] as const) {
+      const png = readFileSync(`site/assets/${name}.png`);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size, size]);
+    }
     const ico = readFileSync("site/favicon.ico");
     expect(ico.readUInt16LE(4)).toBe(3);
-    expect([ico[6], ico[22], ico[38]]).toEqual([16, 32, 48]);
+    [16, 32, 48].forEach((size, index) => {
+      const entry = 6 + index * 16;
+      const offset = ico.readUInt32LE(entry + 12);
+      expect([ico[entry], ico[entry + 1]]).toEqual([size, size]);
+      expect([ico.readUInt32BE(offset + 16), ico.readUInt32BE(offset + 20)]).toEqual([size, size]);
+    });
   });
 
   it("includes all media referenced by the station and THE catalog", () => {
@@ -61,7 +86,7 @@ describe("FLAK.IT site and checkout", () => {
         successUrl: "https://flak.it/thanks?order=order", cancelUrl: "https://flak.it/thebench?offer=archive",
       });
       const params = createSession.mock.lastCall![0];
-      expect(params.branding_settings.icon).toEqual({ type: "url", url: "https://flak.it/assets/flak-share.png" });
+      expect(params.branding_settings.icon).toEqual({ type: "url", url: "https://flak.it/assets/flak-icon.png" });
       expect(params.mode).toBe(kind === "SUBSCRIPTION" ? "subscription" : "payment");
       expect(params.line_items[0].price_data.unit_amount).toBe(900);
       const payment = kind === "SUBSCRIPTION" ? params.subscription_data : params.payment_intent_data;

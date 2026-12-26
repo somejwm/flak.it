@@ -113,7 +113,7 @@ export const stripeProvider: PaymentProvider = {
         background_color: "#0c0a11",
         button_color: "#b899ff",
         border_style: "pill",
-        icon: { type: "url", url: "https://flak.it/assets/flak-share.png" },
+        icon: { type: "url", url: "https://flak.it/assets/flak-icon.png" },
       },
       line_items: [lineItem],
       client_reference_id: input.orderId,

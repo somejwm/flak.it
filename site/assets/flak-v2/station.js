@@ -67,7 +67,8 @@ async function loadViewer() {
 let toastTimer;
 function toast(msg){clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 const feed=window.FLAK_LOCAL, people=Object.fromEntries(feed.channels.map(c=>[c.id,c]));
-people.you={name:'Your uploads',id:'you',art:'/assets/flak-v2/art/flak.svg',bio:'Videos stored in this browser.'};
+const uploadMark='/assets/flak-v2/art/u-play.svg';
+people.you={name:'Your uploads',id:'you',art:uploadMark,bio:'Videos stored in this browser.'};
 let catalog=[...feed.items],uploads=[],feature=0,group='All',route='',key='',active=null,returnHash='#home',lastTrigger,activeUpload;
 const releases=feed.items.filter(x=>x.kind==='release'),ids=a=>a.map(find).filter(Boolean);
 const picks=['the','signal','fly-easy-dad','peptide','airplank','asmr','street','boards','frequency','gears-of-sore','married-to-the-gym','tower','synth','whistle-twice-reprise'];
@@ -100,7 +101,7 @@ function hero(){
  </section>`
 }
 function card(x,short=false){
- const c=people[x.channel],art=short&&x.portrait||x.poster||'/assets/flak-v2/art/flak.svg';
+ const c=people[x.channel],art=short&&x.portrait||x.poster||uploadMark;
  return `<article class="card ${short?'portrait':''} id-${esc(x.id)}"><a href="${x.href}" class="thumb" aria-label="Watch ${esc(x.title)}"><img loading="lazy" src="${esc(art)}" alt="">${x.kind==='preview'?'<span class="flag">Preview</span>':''}<span class="dur">${esc(x.duration||time(x.seconds))}</span><span class="play">${I('play')}</span></a><div class="info"><a href="${x.href}">${esc(x.title)}</a><a class="by" href="${url('channel',c.id)}">${esc(c.name)}</a>${saveButton(x.id,true)}</div></article>`
 }
 function grid(list,short=false,rail=false){return list.length?`<div class="grid${short?' shorts':''}${rail?' rail':''}">${list.map(x=>card(x,short)).join('')}</div>`:''}
@@ -241,7 +242,7 @@ function storage(method,...args){
 async function readUploads(){
  const rows=await storage('getAll');
  uploads.forEach(x=>URL.revokeObjectURL(x.src));
- uploads=rows.filter(x=>x.file instanceof Blob&&/^local-[\w-]+$/.test(x.id)).sort((a,b)=>b.added-a.added).map(x=>({...x,poster:/^data:image\/(png|webp|jpeg);base64,/.test(x.poster)?x.poster:'/assets/flak-v2/art/flak.svg',kind:'local',channel:'you',summary:'Saved on this device.',href:url('watch',x.id),src:URL.createObjectURL(x.file)}));
+ uploads=rows.filter(x=>x.file instanceof Blob&&/^local-[\w-]+$/.test(x.id)).sort((a,b)=>b.added-a.added).map(x=>({...x,poster:/^data:image\/(png|webp|jpeg);base64,/.test(x.poster)?x.poster:uploadMark,kind:'local',channel:'you',summary:'Saved on this device.',href:url('watch',x.id),src:URL.createObjectURL(x.file)}));
  catalog=[...feed.items,...uploads]
 }
 function upload(){

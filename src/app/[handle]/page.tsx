@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { shareImage } from "@/lib/brand";
 import { RESERVED_HANDLES, normalizeHandle } from "@/lib/handles";
 import { Avatar } from "@/components/Avatar";
 import { DealCard, type Utm } from "@/components/DealCard";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const deal = creator.offers.find(o => o.slug === wanted);
   const title = deal ? `${deal.title} · ${creator.displayName}` : creator.displayName;
   const description = deal?.description || creator.bio || `Offers from ${creator.displayName} on FLAK.IT`;
-  const images = [{ url: "/assets/flak-share.png", width: 1080, height: 1080, alt: "FLAK.IT" }];
+  const images = [shareImage];
   return {
     title,
     description,

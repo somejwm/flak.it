@@ -13,7 +13,7 @@ Apache serves `/`, `index.html`, `app.js`, `catalog.js`, `styles.css`, `favicon.
 ## Station design and icons
 The current homepage loads `site/assets/flak-v2/station.css`, `station.js` and the catalog in `api/v1/`. The same release files feed THE player. Keep `.torrent` files binary. The top-level `site/app.js`, `site/styles.css` and `site/catalog.js` remain available for older cached pages.
 
-The station uses `site/assets/flak-v2/art/favicon.svg`. Next.js uses `src/app/icon.svg` and `src/app/apple-icon.png`. Update both sets alongside `site/favicon.ico` and `site/assets/apple-touch-icon.png`. The square `site/assets/flak-share.png` supplies homepage and creator link previews and the Stripe Checkout icon. Run the combined development proxy to serve both parts on one origin.
+The U-Play originals from `FLAK-IT-Brand-Kit.zip` live in `site/assets/flak-v2/art/`. Use `flak.svg` for the full wordmark on dark backgrounds, `u-play.svg` for the player mark, and `favicon.svg` for the square icon. Run `node scripts/brand.mjs` after replacing the originals to refresh the Next.js and legacy copies, Apple touch icons, multi-size ICO, 1080px social preview (`flak-share.png`) and 512px Stripe Checkout icon (`flak-icon.png`). Update the asset version in the station, THE player, app and UGLY Group partner card together. Run the combined development proxy to serve both parts on one origin.
 
 ## What works now
 - Creator pages (`/thebench`, `/signalloss` from demo seed data), mobile-first, `?offer=<slug>` picks the featured deal, UTM tags recorded on page views and orders.
