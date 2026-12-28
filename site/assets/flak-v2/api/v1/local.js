@@ -21,7 +21,7 @@ window.FLAK_LOCAL = {
    "id": "dist",
    "name": "DIST CORP",
    "art": "/assets/flak-v2/art/dist-sunset.webp",
-   "bio": "Explore THE, The Human Experience. Follow a quote into a film, adjust the volume by touch and see what happens when Bro. Ross talks with his hands.",
+   "bio": "Explore THE, The Human Experience. Try one edit both ways, jump from a quote to a film, or see what happens when Bro. Ross talks with his hands.",
    "href": "#channel/dist"
   },
   {
@@ -68,6 +68,46 @@ window.FLAK_LOCAL = {
   }
  ],
  "items": [
+  {
+   "id": "the-broods-leg-day",
+   "title": "The Broods · Leg Day",
+   "channel": "uglymedia",
+   "topic": "Comedy",
+   "summary": "Joe invents the wheel to skip leg day. Down on the beach, Birdie puts the finishing touches on her sandcastle.",
+   "kind": "release",
+   "short": true,
+   "src": "/assets/flak-v2/shows/the-broods-leg-day.mp4",
+   "poster": "/assets/flak-v2/art/the-broods-leg-day-wide.jpg",
+   "portrait": "/assets/flak-v2/art/the-broods-leg-day.jpg",
+   "torrent": "/assets/flak-v2/torrents/the-broods-leg-day.torrent",
+   "href": "#watch/the-broods-leg-day",
+   "mime": "video/mp4",
+   "seconds": 42,
+   "width": 1080,
+   "height": 1350,
+   "bytes": 37734736,
+   "audio": true
+  },
+  {
+   "id": "change-your-mind",
+   "title": "Change Your Mind with Bro. Ross",
+   "channel": "dist",
+   "topic": "Tech",
+   "summary": "Flip the lake, add a title, then move the start half a second earlier. Can you undo just the flip? Bro. Ross introduces reversible interfaces in THE.",
+   "kind": "release",
+   "short": true,
+   "src": "/assets/flak-v2/shows/change-your-mind.mp4",
+   "poster": "/assets/flak-v2/art/change-your-mind-wide.jpg",
+   "portrait": "/assets/flak-v2/art/change-your-mind.jpg",
+   "torrent": "/assets/flak-v2/torrents/change-your-mind.torrent",
+   "href": "#watch/change-your-mind",
+   "mime": "video/mp4",
+   "seconds": 34,
+   "width": 1920,
+   "height": 1080,
+   "bytes": 32009507,
+   "audio": true
+  },
   {
    "id": "living-canvas",
    "title": "Living Canvas | From a quote to the exact second",

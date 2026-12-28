@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s),screenEl=$('#screen'),reply=$('#reply'),lis
 let provider,current,host='aimee',queue=[],display=[],isAll=false;
 const time=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
 const remarks={
+ "change-your-mind":["I want the water back. Keep the title.","What if we keep both openings?"],
  frequency:['They said to take it offshore. I bought a boat.','Good reception. Questionable mooring.'],
  "bro-ross-canvas":["I was promised a happy little tree.","He’s still looking for the brush tool."],
  "student-trainer":["If he’s teaching me, why does his badge say student?","He’s learning how you work."],
@@ -57,6 +58,10 @@ function choose(item,start=false){
  current=item;
  screenEl.classList.toggle('wide',item.width>item.height);
  $('#unavailable').textContent='';
+ screenEl.querySelectorAll('track[data-film]').forEach(t=>t.remove());
+ if(item.id==='change-your-mind'){
+  const t=document.createElement('track');t.dataset.film=item.id;t.kind='captions';t.label='English';t.srclang='en';t.src='../shows/change-your-mind.vtt';screenEl.append(t);
+ }
  screenEl.poster=item.width>item.height?item.poster:stream.poster;screenEl.src=stream.url;screenEl.setAttribute('aria-label',item.title);
  $('#title').textContent=item.title;$('#channel').textContent=item.creator;$('#channel').href=provider.channels.find(c=>c.id===item.channel).href;
  $('#origin').href=item.href;$('#format').textContent=[item.kind==='release'?item.topic:'Preview',time(item.seconds),item.audio?'':'Silent'].filter(Boolean).join('  /  ');
@@ -101,7 +106,7 @@ function command(raw){
 }
 function localFeed(){
  return new Promise((ok,no)=>{
- const script=document.createElement('script');script.src='../api/v1/local.js?v=the-five-v07';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
+ const script=document.createElement('script');script.src='../api/v1/local.js?v=the-six-v08';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
  })
 }
 async function start(){
