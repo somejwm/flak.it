@@ -4,7 +4,6 @@ let provider,current,host='aimee',queue=[],display=[],isAll=false;
 const time=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
 const remarks={
  "change-your-mind":["I want the water back. Keep the title.","What if we keep both openings?"],
- frequency:['They said to take it offshore. I bought a boat.','Good reception. Questionable mooring.'],
  "bro-ross-canvas":["I was promised a happy little tree.","He’s still looking for the brush tool."],
  "student-trainer":["If he’s teaching me, why does his badge say student?","He’s learning how you work."],
  "living-canvas":["Take me to the part where she says that.","Highlight the line and we’re there."],
@@ -33,7 +32,7 @@ function show(items,title='Up next'){
  const b=document.createElement('button');b.className='track';b.dataset.id=item.id;
  const img=document.createElement('img');img.src=item.poster;img.loading='lazy';img.alt='';
  const words=document.createElement('span'),name=document.createElement('strong'),by=document.createElement('small'),dur=document.createElement('small');
- name.textContent=item.title;by.textContent=item.creator+(item.kind==='preview'?' · Preview':'');dur.textContent=time(item.seconds);
+ name.textContent=item.title;by.textContent=item.creator;dur.textContent=time(item.seconds);
  if(item.id===current?.id)b.setAttribute('aria-current','true');
  words.append(name,by);b.append(img,words,dur);
  b.onclick=()=>{if(title==='Matches'||title==='All titles')queue=items;choose(item,true)};
@@ -59,12 +58,12 @@ function choose(item,start=false){
  screenEl.classList.toggle('wide',item.width>item.height);
  $('#unavailable').textContent='';
  screenEl.querySelectorAll('track[data-film]').forEach(t=>t.remove());
- if(item.id==='change-your-mind'){
-  const t=document.createElement('track');t.dataset.film=item.id;t.kind='captions';t.label='English';t.srclang='en';t.src='../shows/change-your-mind.vtt';screenEl.append(t);
+ if(item.captions){
+  const t=document.createElement('track');t.dataset.film=item.id;t.kind='captions';t.label='English';t.srclang='en';t.src=item.captions;screenEl.append(t);
  }
  screenEl.poster=item.width>item.height?item.poster:stream.poster;screenEl.src=stream.url;screenEl.setAttribute('aria-label',item.title);
  $('#title').textContent=item.title;$('#channel').textContent=item.creator;$('#channel').href=provider.channels.find(c=>c.id===item.channel).href;
- $('#origin').href=item.href;$('#format').textContent=[item.kind==='release'?item.topic:'Preview',time(item.seconds),item.audio?'':'Silent'].filter(Boolean).join('  /  ');
+ $('#origin').href=item.href;$('#format').textContent=[item.topic,time(item.seconds),item.audio?'':'Silent'].filter(Boolean).join('  /  ');
  document.title=item.title+' · THE';history.replaceState(null,'',new URL('#watch/'+item.id,location.href).href)
  }
  remark();upcoming();if(start)play()
@@ -106,14 +105,14 @@ function command(raw){
 }
 function localFeed(){
  return new Promise((ok,no)=>{
- const script=document.createElement('script');script.src='../api/v1/local.js?v=the-six-v08';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
+ const script=document.createElement('script');script.src='../api/v1/local.js?v=releases-01';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
  })
 }
 async function start(){
  try{
  const endpoint=location.hostname==='the.dist.net'?'https://flak.it/assets/flak-v2/api/v1/catalog.json':'../api/v1/catalog.json';
  const embedded=location.protocol==='file:'?await localFeed():undefined;
- provider=await FlakProvider.connect({endpoint,embedded});queue=provider.items;
+ provider=await FlakProvider.connect({endpoint:endpoint+'?v=releases-01',embedded});queue=provider.items;
  $('#status').textContent=(provider.mode==='http'?'FLAK.IT API':'Local FLAK.IT catalog')+' · '+queue.length+' titles';
  $('#source').href=provider.base;
  const hashId=()=>{
@@ -126,7 +125,8 @@ async function start(){
  };
  const initial=hashId();
  const position=Number(new URLSearchParams(location.hash.split('?')[1]).get('t'));
- choose(provider.get(initial)||provider.get('frequency')||queue[0],!!initial);
+ const requested=provider.get(initial);
+ choose(requested||queue[0],!!requested);
  if(position>0&&position<current.seconds)screenEl.currentTime=position;
  $('#origin').onclick=()=>{$('#origin').href=current.href+'?t='+Math.floor(screenEl.currentTime)};
  $('#aimee').onclick=()=>changeHost('aimee');$('#chad').onclick=()=>changeHost('chad');$('#browse').onclick=browse;

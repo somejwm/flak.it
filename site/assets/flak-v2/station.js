@@ -2,6 +2,10 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const main=$('main'),panel=$('#panel'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+ globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5Q3 12 12 21.5Q21 12 12 2.5"/>',
+ external:'<path d="M5 19 19 5M6 5h13v13"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ up:'<path d="M12 21V3M4 11l8-8 8 8"/>',
  search:'<circle cx="10.3" cy="10.3" r="7.1"/><path d="m16 16 5 5"/>',
  bookmark:'<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/>',
  upload:'<path d="M3 15v4q0 2 2 2h14q2 0 2-2v-4M12 16V3m-5 5 5-5 5 5"/>',
@@ -70,82 +74,105 @@ const feed=window.FLAK_LOCAL, people=Object.fromEntries(feed.channels.map(c=>[c.
 const uploadMark='/assets/flak-v2/art/u-play.svg';
 people.you={name:'Your uploads',id:'you',art:uploadMark,bio:'Videos stored in this browser.'};
 let catalog=[...feed.items],uploads=[],feature=0,group='All',route='',key='',active=null,returnHash='#home',lastTrigger,activeUpload;
-const releases=feed.items.filter(x=>x.kind==='release'),ids=a=>a.map(find).filter(Boolean);
-const picks=['the-broods-leg-day','change-your-mind','living-canvas','signal','fly-easy-dad','peptide','airplank','asmr','street','boards','frequency','gears-of-sore','married-to-the-gym','tower','synth','whistle-twice-reprise','bro-ross-gestures','touch-haptic-feedback','bro-ross-canvas','student-trainer'];
-const campaigns=[
- ['fold','Galaxy Z Fold6','Airplank','Two passengers. One armrest. A phone that takes up both seats.','airplank'],
- ['valor','Stolen Valor','Pipi Club','Put the face of a hero exactly where your dignity used to be.','https://stolenvalor.shop/'],
- ['peptides','The Bench','Peptides','An idea for a science series. Start with one very small molecule and one very loud argument.','peptide'],
- ['juicebox','Juicebox','Totally natty.','Even the fucking straw is flexing.',''],
- ['beauty','UGLY Beauty','Pretty suspicious.','The jar has better lighting than you do.','https://uglybeauty.store/'],
- ['health','UGLY Health','Out of office.','Your out-of-office reply should work on your phone, too.','https://uglyhealth.store/']
-];
-const features=[
- ['frequency','freq','Featured broadcast','They pulled the plug. We bought a fucking boat.','Watch preview'],
- ['living-canvas','the','DIST CORP   /   Living Canvas','Select a quote to jump to the moment it was spoken.','Watch Living Canvas'],
- ['fly-easy-dad','fly','VioletLy original','Three friends take flight. Dad learns to let go.','Watch now']
-];
+const ids=keys=>keys.map(find).filter(Boolean);
+const downloads=feed.items.filter(v=>v.torrent);
+const features=ids(['central-state','peppering','the-broods-leg-day']);
 function saveButton(id,small=false){
  const on=state.saved.includes(id);
- return btn('save',I(on?'check':'bookmark')+(small?'':on?'Saved':'Watch later'),id,small?'round':'btn glass',on?'Remove from Watch later':'Watch later')
+ const label=on?'Remove from Watch later':'Watch later';
+ return btn('save',I(on?'check':'bookmark')+(small?'':on?'Saved':'Watch later'),id,small?'round':'btn glass',small?label+' · '+find(id).title:label)
 }
 function follow(id){return id==='you'?'':btn('follow',state.following.includes(id)?I('check')+'Following':I('plus')+'Follow',id,state.following.includes(id)?'btn subtle':'btn solid')}
+const number=n=>String(n).padStart(2,'0');
 function hero(){
- const [id,prefix,label,copy,action]=features[feature],v=find(id);
- return `<section class="hero slide${feature}" aria-label="Featured broadcasts" aria-roledescription="carousel">
- <div class="scene"><img src="${v.id==='living-canvas'?'/assets/flak-v2/art/dist-sunset.webp':v.poster}" fetchpriority="high" alt=""></div>
- <div class="heroText" aria-live="polite"><div class="eyebrow">${I('radio')} ${label}</div>
- <h1 aria-label="${esc(v.title)}"><img src="/assets/flak-v2/art/${prefix}1.svg" alt=""><img src="/assets/flak-v2/art/${prefix}2.svg" alt=""></h1>
- <p>${copy}</p><div class="actions"><a class="btn solid" href="${v.href}">${I('play')}${action}</a>${saveButton(id)}</div></div>
- <div class="tune"><div class="tuner" aria-label="Featured selection">0${feature+1}<span class="scale" style="--x:${feature*50}%"></span><span>03</span></div>${btn('prev',I('back'),'','round','Previous feature')}${btn('next',I('next'),'','round','Next feature')}</div>
+ const v=features[feature];
+ if(!v)return '';
+ const heading={
+  'central-state':'Central <em>State</em>',
+  'peppering':'Peppering<em>.</em>',
+  'the-broods-leg-day':'The Broods <em>Leg Day</em>'
+ };
+ return `<section class="hero id-${v.id}" aria-label="Featured films" aria-roledescription="carousel">
+  <div class="scene"><img src="${v.poster}" fetchpriority="high" alt=""></div>
+  <div class="heroText" aria-live="polite" aria-atomic="true">
+   <div class="eyebrow"><span class="onAir"></span> Featured film <span class="divider"></span> ${time(v.seconds)}</div>
+   <h1 aria-label="${esc(v.title)}">${heading[v.id]||esc(v.title)}</h1>
+   <p>${esc(v.summary)}</p>
+   <div class="actions"><a class="btn solid" href="${v.href}">${I('play')}Play film</a>${saveButton(v.id)}</div>
+  </div>
+  <div class="tune">
+   <span class="counter">${number(feature+1)}<span class="scale" style="--index:${feature};--count:${features.length}"></span>${number(features.length)}</span>
+   ${btn('prev',I('back'),'','round','Previous feature')}${btn('next',I('next'),'','round','Next feature')}
+  </div>
  </section>`
 }
-function card(x,short=false){
- const c=people[x.channel],art=short&&x.portrait||x.poster||uploadMark;
- return `<article class="card ${short?'portrait':''} id-${esc(x.id)}"><a href="${x.href}" class="thumb" aria-label="Watch ${esc(x.title)}"><img loading="lazy" src="${esc(art)}" alt="">${x.kind==='preview'?'<span class="flag">Preview</span>':''}<span class="dur">${esc(x.duration||time(x.seconds))}</span><span class="play">${I('play')}</span></a><div class="info"><a href="${x.href}">${esc(x.title)}</a><a class="by" href="${url('channel',c.id)}">${esc(c.name)}</a>${saveButton(x.id,true)}</div></article>`
+function card(v){
+ const c=people[v.channel];
+ return `<article class="card">
+  <a href="${v.href}" class="thumb" aria-label="Watch ${esc(v.title)}">
+   <img loading="lazy" src="${esc(v.portrait||v.poster||uploadMark)}" alt="">
+   <span class="dur">${esc(v.duration||time(v.seconds))}</span><span class="play">${I('play')}</span>
+  </a>
+  <div class="info">
+   <h3><a href="${v.href}">${esc(v.title)}</a></h3>
+   <a class="by" href="${url('channel',c.id)}">${esc(c.name)}</a>
+   ${saveButton(v.id,true)}
+  </div>
+ </article>`
 }
-function grid(list,short=false,rail=false){return list.length?`<div class="grid${short?' shorts':''}${rail?' rail':''}">${list.map(x=>card(x,short)).join('')}</div>`:''}
-const more=(path,label='View all')=>`<a class="more" href="#${path}">${label} ${I('arrow')}</a>`;
-function section(title,html,link='',icon=''){return `<section class="shelf"><div class="shelfTitle"><h2>${icon?I(icon):''}${title}</h2>${link}</div>${html}</section>`}
-function selected(){
- const all=ids(picks);
- return group==='All'?all:group==='Originals'?releases:all.filter(v=>v.topic===group||(group==='Tech'&&v.topic==='Underground tech'))
-}
-function featuredGrid(full=false){
- return `<section class="shelf first"><div class="shelfTitle filters"><h2>${I('trend')}On the dial</h2><div class="types">${['All','Originals','Comedy','Animation','Tech','Peptides'].map(t=>`<button data-do="type" data-id="${t}" aria-pressed="${group===t}">${t}</button>`).join('')}</div>${full?'':more('trending')}</div>${grid(selected().slice(0,full?50:4),false,!full)}</section>`
-}
-function adGrid(){
- return `<div class="ads">${campaigns.map(([id,name,line])=>`<button class="ad" data-do="ad" data-id="${id}"><img src="/assets/flak-v2/art/${id}.webp" alt="" loading="lazy"><span>${name} ${I('arrow')}</span><small>${line}</small></button>`).join('')}</div>`
+function grid(list){return list.length?`<div class="grid">${list.map(card).join('')}</div>`:''}
+function films(){
+ const list=feed.items.filter(v=>group==='All'||v.channel===group);
+ const filters=[{id:'All',name:'All'},...feed.channels];
+ const tag=route==='home'?'h2':'h1';
+ return `<section class="films" aria-labelledby="filmsTitle">
+  <div class="shelfTitle">
+   <${tag} id="filmsTitle">Films <sup aria-live="polite">${number(list.length)}</sup></${tag}>
+   <div class="types" role="group" aria-label="Filter films by channel">
+    ${filters.map(c=>`<button data-do="type" data-id="${c.id}" aria-pressed="${c.id===group}">${esc(c.name)}</button>`).join('')}
+   </div>
+  </div>
+  ${grid(list)}
+ </section>`
 }
 function creators(){
- return `<section class="create"><div><div class="eyebrow">${I('radio')} FLAK for creators</div><h2>Let it air. <em>Let it pay.</em></h2><p>Claim your page. Offer memberships or a one-time deal.</p><a class="btn solid" href="${viewer?.creator?'/dashboard':'/dashboard/setup'}">${viewer?.creator?'Creator dashboard':'Get your page'} ${I('arrow')}</a></div></section>`
-}
-function home(){
- return hero()+`<div class="content">${featuredGrid()}${section('Shorts',grid(ids(['the-broods-leg-day','change-your-mind','living-canvas','bro-ross-gestures','touch-haptic-feedback','pinkcoin','bro-ross-canvas','asmr','gears-of-sore','airplank','married-to-the-gym','whistle-twice-reprise','short-glow']),true,true),more('shorts'),'eq')}
- ${section('DIST CORP • THE',grid(catalog.filter(x=>x.channel==='dist'),false,true),more('channel/dist','All films'))}
- <section class="provider"><img loading="lazy" src="/assets/flak-v2/art/duo.webp" alt="Aimee and Chad.bb"><div><div class="eyebrow">U. Labs &nbsp; / &nbsp; sis. &nbsp; bro.</div><h2>FLAK.IT on THE</h2><p>Tell Aimee what to play. Switch to Chad.bb mid-sentence. The film keeps rolling.</p><a href="/assets/flak-v2/the/index.html" class="btn cream">Open THE player ${I('arrow')}</a></div></section>
- ${section('Commercial break',adGrid(),'<small>UGLY concept ads</small>')}${creators()}</div>`
+ return `<section class="create">
+  <div><div class="eyebrow">FLAK for creators</div><h2>Let it air. <em>Let it pay.</em></h2>
+  <p>Give your audience one link for memberships and one-time offers.</p></div>
+  <a class="btn solid" href="${viewer?.creator?'/dashboard':'/dashboard/setup'}">${viewer?.creator?'Creator dashboard':'Get your page'} ${I('arrow')}</a>
+ </section>`
 }
 function channel(c){
- return `<article class="profile"><a href="#channel/${c.id}"><img src="${c.art}" alt=""><div><h3>${c.name}</h3><small>${catalog.filter(v=>v.channel===c.id).length} videos</small></div></a>${follow(c.id)}</article>`
+ const count=feed.items.filter(v=>v.channel===c.id).length;
+ return `<article class="profile">
+  <a href="#channel/${c.id}"><img loading="lazy" src="${c.art}" alt="">
+   <div><h3>${esc(c.name)}</h3><small>${count} films</small></div>
+  </a>${follow(c.id)}
+ </article>`
+}
+const profiles=()=>`<div class="profiles">${feed.channels.map(channel).join('')}</div>`;
+function home(){
+ return hero()+`<div class="content">${films()}
+  <section class="channels"><h2>Channels</h2>${profiles()}</section>
+  ${creators()}
+ </div>`
 }
 function page(title,body,sub='',pre='FLAK.IT'){
  return `<div class="content page"><div class="eyebrow">${pre}</div><h1>${title}</h1>${sub?`<p class="intro">${sub}</p>`:''}${body}</div>`
 }
 function bay(){
- return page('Steal our shit.',`<div class="bay">${releases.map(x=>`<article><a href="${x.href}"><img src="${x.poster}" alt=""><div>${x.title}<small>${people[x.channel].name} · ${time(x.seconds)} · ${(x.bytes/1e6).toFixed(1)} MB</small></div></a><div class="actions"><a class="btn subtle" href="${x.src}" download>${I('download')} MP4</a><a class="btn solid" href="${x.torrent}" download>Torrent</a></div></article>`).join('')}</div><a class="more" href="https://ugly.media/bay/">Visit The UGLY Bay ↗</a>`,'Original releases shared by their creators. Grab the MP4 or open the torrent in your client. Seed availability varies.',I('skull')+' The UGLY Bay')
+ return page('Take a copy.',`<div class="bay">${downloads.map(x=>`<article><a href="${x.href}"><img src="${x.poster}" alt=""><div>${x.title}<small>${people[x.channel].name} · ${time(x.seconds)} · ${(x.bytes/1e6).toFixed(1)} MB</small></div></a><div class="actions"><a class="btn subtle" href="${x.src}" download>${I('download')} MP4</a><a class="btn solid" href="${x.torrent}" download>Torrent</a></div></article>`).join('')}</div><a class="more" href="https://ugly.media/bay/">Visit The UGLY Bay ↗</a>`,'Original releases shared by their creators. Grab the MP4 or open the torrent in your client. Seed availability varies.',I('skull')+' The UGLY Bay')
 }
-const blank=(msg)=>`<div class="blank">${msg} <a href="#home">Discover videos ${I('arrow')}</a></div>`;
+const blank=(msg)=>`<div class="blank">${msg} <a href="#films">Browse films ${I('arrow')}</a></div>`;
 const normalize=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const matches=q=>catalog.filter(x=>normalize(q).split(' ').every(w=>normalize([x.title,x.topic,x.channel,people[x.channel].name,x.summary].join(' ')).includes(w)));
 function libraryNav(){return `<nav class="libraryNav" aria-label="My library">${Object.entries({saved:'Watch later',following:'Following',history:'History',uploads:'Uploads'}).map(([id,n])=>`<a class="${route===id?'current':''}" href="#${id}">${n}</a>`).join('')}</nav>`}
 function view(){
  switch(route){
  case 'home':return home();
- case 'trending':return `<div class="content page">${featuredGrid(true)}</div>`;
+ case 'films':return '<div class="content page">'+films()+'</div>';
  case 'bay':return bay();
- case 'shorts':return page('Shorts',grid(catalog.filter(x=>x.short).sort((a,b)=>Number(a.kind==='preview')-Number(b.kind==='preview')),true));
- case 'channels':return page('Channels',`<div class="profiles">${feed.channels.map(channel).join('')}</div>`);
+ case 'channels':return page('Channels',profiles());
  case 'channel':{
  const c=Object.hasOwn(people,key)?people[key]:null;
  if(!c)return page('Channel unavailable',blank('Try another channel.'));
@@ -153,10 +180,9 @@ function view(){
  return page(c.name,`<div class="actions profileTools">${follow(c.id)}${extra}</div>`+grid(catalog.filter(x=>x.channel===c.id)),c.bio,'Channel')}
  case 'about':return page('Who gets to be heard?',`<div class="essay"><p>A station used to need a tower, a license and somebody willing to pay the electricity bill. Now one person with a phone can cover a protest, shoot a comedy or put a song out before breakfast.</p><p>Then one button can make it disappear.</p><p>FLAK.IT gives independent creators a page of their own, a way to get paid, and a place for people to find them again. At The UGLY Bay, the audience can keep a copy of the work its creators choose to share.</p><a class="btn solid" href="#creators">Let it air. ${I('arrow')}</a></div>`,'','About FLAK.IT');
  case 'creators':return `<div class="content page">${creators()}<div class="essay"><h2>Your post gets the views. Your page gets paid.</h2><p>Choose a handle at flak.it/you, set up a membership or a one-time offer, and share your link with your audience.</p><div class="actions">${viewer?'<a class="more" href="/account">Your account ↗</a>':'<a class="more" href="/login?next=/dashboard">Sign in to your dashboard ↗</a>'}</div></div></div>`;
- case 'live':return page('Live streams',grid([find('studio-live')]),'No active broadcasts in this catalog. Preview the late transmission from Dead Air Collective.');
  case 'topic':case 'search':{
  const list=route==='search'?matches(key):catalog.filter(x=>x.topic===key);
- return page(esc(key||'All broadcasts'),grid(list)||blank('No matching videos.'),'',route==='search'?'Search results':'Topic')}
+ return page(esc(key||'All films'),grid(list)||blank('No matching videos.'),'',route==='search'?'Search results':'Topic')}
  case 'uploads':return page('Uploads',libraryNav()+btn('upload',I('plus')+'Add a video','','btn solid')+`<div class="localList">${uploads.map(x=>`<div>${card(x)}${btn('remove','Remove from device',x.id,'more')}</div>`).join('')}</div>`,'Only visible in this browser. Uploads never enter the public feed.');
  case 'following':return page('Following',libraryNav()+(grid(catalog.filter(x=>state.following.includes(x.channel)))||blank('Follow a channel to bring its videos here.')));
  case 'history':case 'saved':return page(route==='history'?'History':'Watch later',libraryNav()+(route==='history'&&state.history.length?btn('clear','Clear history','','more clear'):'')+(grid(ids(state[route]))||blank(route==='saved'?'Bookmark a video to find it here.':'When you play a video it will appear here.')));
@@ -181,29 +207,34 @@ function closePanel(){
  else hide()
 }
 function watch(v){
- if(!v){show('<h2>Video unavailable</h2>'+blank('This video isn’t on this device.'),'Video unavailable');return}
- const c=people[v.channel],pool=catalog.filter(x=>x.kind===v.kind),next=pool[(pool.indexOf(v)+1)%pool.length];
- const desc=v.kind==='preview'?'Visual preview'+(v.audio?'':' · Silent'):v.kind==='local'?'This browser only':v.topic;
+ if(!v){show('<h2>Video unavailable</h2>'+blank('This video is no longer available.'),'Video unavailable');return}
+ const c=people[v.channel],pool=v.kind==='local'?uploads:feed.items,next=pool[(pool.indexOf(v)+1)%pool.length];
+ const desc=v.kind==='local'?'This browser only':v.topic;
  show(`<div class="video"><video controls playsinline autoplay preload="auto" poster="${esc(v.width>v.height?v.poster:v.portrait||v.poster)}" aria-label="${esc(v.title)}"></video></div><div class="details"><div class="eyebrow">${desc} · ${esc(v.duration||time(v.seconds))}</div><h2>${esc(v.title)}</h2><div class="actions"><a href="#channel/${c.id}" class="more">${c.name}</a>${follow(c.id)}${saveButton(v.id,true)}${v.kind!=='local'?btn('share',I('share'),'','round',location.protocol==='file:'?'Copy planned FLAK.IT link':'Copy link'):''}</div><p>${esc(v.summary)}</p><div class="actions">${v.kind!=='local'?`<a class="more" id="handoff" href="/assets/flak-v2/the/index.html#watch/${v.id}">Play in THE ↗</a>`:''}${v.torrent?`<a download href="${v.torrent}" class="more">${I('download')} Torrent</a>`:''}${next!==v?`<a class="more end" href="${next.href}">Next ${I('next')}</a>`:''}</div><small role="status"></small></div>`,v.title,'player');
  active=v;
  const video=$('video');
  video.onplay=()=>{state.history=[v.id,...state.history.filter(i=>i!==v.id)].slice(0,100);persist('history')};
  video.onerror=()=>{if(active===v&&video.hasAttribute('src'))$('.details small').textContent='This browser could not play the video. Try a browser with MP4 playback.'};
+ if(v.captions){
+   const track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.src=v.captions;video.append(track);
+ }
  if(v.id==='change-your-mind'){
-   const track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.src='/assets/flak-v2/shows/change-your-mind.vtt';video.append(track);
    const go=document.createElement('a');go.href='https://dist.net/the/reversible/';go.className='more';go.textContent='Try the edit ↗';$('#handoff').after(go);
  }
  video.src=v.src;video.play().catch(()=>{})
 }
 function refresh(){
  main.innerHTML=view();
- $$('.links a').forEach(a=>{if(a.hash==='#'+route||a.hash==='#home'&&route==='trending')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$('.links a').forEach(a=>{if(a.hash==='#'+route||a.hash==='#channels'&&route==='channel')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.title=route==='home'?'FLAK.IT — Let it air.':(main.querySelector('h1,h2')?.textContent||'Discover')+' · FLAK.IT'
 }
 function navigate(){
  const prev=route;
  let [path,...args]=location.hash.slice(1).split('/');
  if(path==='main'){main.focus();return}
+ if(['shorts','trending','live'].includes(path)){
+   path='films';history.replaceState(null,'','#films');
+ }
  route=path||'home';try{key=decodeURIComponent(args.join('/'))}catch{key=''}
  if(route==='watch'){
  if(!main.innerHTML.trim()){route='home';refresh();route='watch'}
@@ -224,19 +255,15 @@ function navigate(){
  if(prev!=='watch')window.scrollTo(0,0)
 }
 function menu(full){
- show(`<h2>${full?'FLAK.IT':'Library'}</h2><div class="menu">${full?$('.links').innerHTML:''}${viewer?'<a href="/account">Your account</a>':''}${viewer?.creator?'<a href="/dashboard">Creator dashboard</a>':''}${libraryNav()}${btn('upload',I('upload')+'Upload')}<a href="#about">About FLAK</a>${full?'':'<a href="/assets/flak-v2/the/index.html">Open THE player ↗</a>'}</div>`,'Navigation')
+ show(`<h2>${full?'FLAK.IT':'Library'}</h2><div class="menu">${full?$('.links').innerHTML+'<a href="#creators">For creators</a>':''}${viewer?'<a href="/account">Your account</a>':''}${viewer?.creator?'<a href="/dashboard">Creator dashboard</a>':''}${libraryNav()}${btn('upload',I('upload')+'Upload')}<a href="#about">About FLAK</a>${full?'':'<a href="/assets/flak-v2/the/index.html">Open THE player ↗</a>'}</div>`,'Navigation')
 }
 function search(){
  show(`<form id="search">${I('search')}<input aria-label="Search videos and channels" placeholder="Search titles, channels, topics" autocomplete="off" autofocus maxlength="120"></form><div id="results"></div>`,'Search FLAK.IT','searchBox');
  const input=$('#search input'),update=()=>{
  const query=input.value.trim();
- $('#results').innerHTML=`<small>${query?'Matches':'On the dial'}</small>`+((query?matches(query):ids(picks)).slice(0,7).map(v=>`<a href="${v.href}"><img src="${esc(v.poster)}" alt=""><span>${esc(v.title)}<small>${people[v.channel].name}</small></span></a>`).join('')||'<p>No matches. Try another title.</p>')
+ $('#results').innerHTML=`<small>${query?'Matches':'Latest films'}</small>`+((query?matches(query):feed.items).slice(0,7).map(v=>`<a href="${v.href}"><img src="${esc(v.poster)}" alt=""><span>${esc(v.title)}<small>${people[v.channel].name}</small></span></a>`).join('')||'<p>No matches. Try another title.</p>')
  };
  input.oninput=update;$('#search').onsubmit=e=>{e.preventDefault();hide();location.hash=url('search',input.value.trim())};update();input.focus()
-}
-function showAd(id){
- const [,name,tag,copy,link]=campaigns.find(x=>x[0]===id);
- show(`<img class="product" alt="${name} concept" src="/assets/flak-v2/art/${id}.webp"><div class="details"><div class="eyebrow">${name} · Concept ad</div><h2>${tag}</h2><p>${copy}</p>${link?`<a class="btn solid" href="${link.startsWith('https')?link:url('watch',link)}">${link.startsWith('https')?'Visit '+name+' ↗':I('play')+' Watch '+(id==='fold'?'Airplank':'preview')}</a>`:'<small>Juicebox is a working title. Keep the straw.</small>'}</div>`,name,'campaign')
 }
 function storage(method,...args){
  return new Promise((resolve,reject)=>{
@@ -274,6 +301,7 @@ function upload(){
 }
 document.addEventListener('click',async e=>{
  const a=e.target.closest('a');
+ if(!e.target.closest('.sites')||a) $('.sites').open=false;
  if(a?.id==='handoff'&&active)a.href='/assets/flak-v2/the/index.html#watch/'+active.id+'?t='+Math.floor($('video').currentTime);
  if(a?.classList.contains('skip')){e.preventDefault();main.focus();main.scrollIntoView();return}
  if(a&&a.getAttribute('href')?.startsWith('#')){
@@ -287,11 +315,11 @@ document.addEventListener('click',async e=>{
  switch(action){
  case 'next':case 'prev':
  feature=(feature+(action==='next'?1:features.length-1))%features.length;$('.hero').outerHTML=hero();$('[data-do="'+action+'"]').focus({preventScroll:true});break;
- case 'type':group=id;$('.first').outerHTML=featuredGrid(route==='trending');$('.types [aria-pressed=true]').focus({preventScroll:true});break;
+ case 'type':group=id;$('.films').outerHTML=films();$('.types [aria-pressed=true]').focus({preventScroll:true});break;
  case 'menu':case 'library':menu(action==='menu');break;
  case 'dismiss':closePanel();break;
  case 'search':search();break;
- case 'ad':showAd(id);break;
+ case 'top':window.scrollTo(0,0);$('.brand').focus({preventScroll:true});break;
  case 'save':case 'follow':{
  const k=action==='save'?'saved':'following',had=state[k].includes(id);
  state[k]=had?state[k].filter(t=>t!==id):[id,...state[k]];persist(k);
@@ -310,9 +338,11 @@ panel.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
 panel.addEventListener('click',e=>{if(e.target===panel&&e.target.getBoundingClientRect().width){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()}});
 document.addEventListener('keydown',e=>{
  if(panel.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='Escape'&&$('.sites').open){$('.sites').open=false;$('.sites summary').focus();return}
  if(e.key==='/'){e.preventDefault();search()}
- else if(route==='home'&&scrollY<200&&!e.target.closest('.rail,.types')&&['ArrowRight','ArrowLeft'].includes(e.key))$('[data-do="'+(e.key==='ArrowRight'?'next':'prev')+'"]').click()
+ else if(route==='home'&&scrollY<200&&features.length>1&&!e.target.closest('.types,.sites')&&['ArrowRight','ArrowLeft'].includes(e.key))$('[data-do="'+(e.key==='ArrowRight'?'next':'prev')+'"]').click()
 });
+$('.sites').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false});
 window.addEventListener('hashchange',navigate);
 main.innerHTML='';
 navigate();

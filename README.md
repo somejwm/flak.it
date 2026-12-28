@@ -11,7 +11,9 @@ The FLAK.it website: an independent video site plus creator pages at `flak.it/<h
 Apache serves `/`, `index.html`, `app.js`, `catalog.js`, `styles.css`, `favicon.ico` and `/assets/` from `site/`, and proxies everything else to the app. One sign-in covers both: the site asks `/api/me` who is signed in and syncs Watch later / History / Following through `/api/me/lists`. Links from the app to `/` must be plain `<a>` (not `next/link`), since `/` isn't an app route.
 
 ## Station design and icons
-The current homepage loads `site/assets/flak-v2/station.css`, `station.js` and the catalog in `api/v1/`. The same release files feed THE player. Keep `.torrent` files binary. The top-level `site/app.js`, `site/styles.css` and `site/catalog.js` remain available for older cached pages.
+The current homepage loads `site/assets/flak-v2/station.css`, `station.js` and the catalog in `api/v1/`. The same release files feed THE player. Keep `.torrent` files binary. The legacy scripts at `/app.js` and `/catalog.js` redirect cached pages to the current station.
+
+Edit `site/assets/flak-v2/api/v1/catalog.json` in display order. Include a torrent only for a title published for download. Run `node scripts/station-catalog.mjs` to rebuild the embedded feed, bump the station and player asset versions together, then run `npx vitest run tests/branding.test.ts`.
 
 The U-Play originals from `FLAK-IT-Brand-Kit.zip` live in `site/assets/flak-v2/art/`. Use `flak.svg` for the full wordmark on dark backgrounds, `u-play.svg` for the player mark, and `favicon.svg` for the square icon. Run `node scripts/brand.mjs` after replacing the originals to refresh the Next.js and legacy copies, Apple touch icons, multi-size ICO, 1080px social preview (`flak-share.png`) and 512px Stripe Checkout icon (`flak-icon.png`). Update the asset version in the station, THE player, app and UGLY Group partner card together. Run the combined development proxy to serve both parts on one origin.
 

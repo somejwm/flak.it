@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 import { shareImage } from "@/lib/brand";
 import { sellable } from "@/lib/checkout";
@@ -58,24 +59,33 @@ describe("FLAK.IT site and checkout", () => {
       .replaceAll("/assets/flak-v2/", "");
     expect(JSON.parse(station)).toEqual(catalog);
     for (const item of [...catalog.channels, ...catalog.items]) {
-      for (const media of [item.art, item.src, item.poster, item.portrait, item.torrent].filter(Boolean)) {
+      for (const media of [item.art, item.src, item.poster, item.portrait, item.torrent, item.captions].filter(Boolean)) {
         expect(statSync(join(root, media)).isFile(), media).toBe(true);
       }
-      if (item.kind === "release") expect(statSync(join(root, item.src)).size, item.id).toBe(item.bytes);
+      if (item.src) expect(statSync(join(root, item.src)).size, item.id).toBe(item.bytes);
     }
   });
 
-  it("leads Shorts and the Bay with the five THE films and retires both intro exports", () => {
+  it("publishes real titles and active channels, keeping the retired intros out", () => {
     const root = "site/assets/flak-v2";
-    const { items } = JSON.parse(readFileSync(join(root, "api/v1/catalog.json"), "utf8"));
-    const films = items.filter((item: { channel: string }) => item.channel === "dist");
-    expect(films.map((film: { id: string }) => film.id)).toEqual([
-      "living-canvas", "bro-ross-gestures", "touch-haptic-feedback", "bro-ross-canvas", "student-trainer",
-    ]);
-    expect(items.filter((item: { short: boolean }) => item.short).slice(0, 5)).toEqual(films);
-    expect(items.filter((item: { kind: string }) => item.kind === "release").slice(0, 5)).toEqual(films);
-    expect(films[0]).toMatchObject({ href: "#watch/living-canvas", seconds: 36 });
-    expect(films[1]).toMatchObject({
+    const { items, channels } = JSON.parse(readFileSync(join(root, "api/v1/catalog.json"), "utf8"));
+    const active = new Set(channels.map((c: { id: string }) => c.id));
+    expect(active).toEqual(new Set(["uglymedia", "dist", "violetly"]));
+    const titles = Object.fromEntries(items.map((v: { id: string }) => [v.id, v]));
+    expect(Object.keys(titles)).toHaveLength(items.length);
+    for (const item of items) {
+      expect(["release", "campaign"]).toContain(item.kind);
+      expect(active.has(item.channel)).toBe(true);
+      expect(item.href).toBe("#watch/" + item.id);
+      expect(item.src).toBe("shows/" + item.id + ".mp4");
+      expect(item.seconds).toBeGreaterThan(0);
+    }
+    expect(titles["central-state"]).toMatchObject({ torrent: "torrents/central-state.torrent", seconds: 30 });
+    expect(titles.peppering).toMatchObject({ captions: "shows/peppering.vtt", seconds: 36 });
+    expect(titles["the-broods-leg-day"]).toMatchObject({ channel: "uglymedia", seconds: 42 });
+    expect(titles["change-your-mind"]).toMatchObject({ captions: "shows/change-your-mind.vtt" });
+    expect(titles["living-canvas"]).toMatchObject({ href: "#watch/living-canvas", seconds: 36 });
+    expect(titles["bro-ross-gestures"]).toMatchObject({
       width: 1920, height: 1080, portrait: "art/bro-ross-gestures.jpg", poster: "art/bro-ross-gestures-wide.jpg",
     });
     for (const name of ["the", "meet-the"]) {
@@ -83,6 +93,28 @@ describe("FLAK.IT site and checkout", () => {
         expect(existsSync(join(root, asset)), asset).toBe(false);
       }
     }
+  });
+
+  it("gives THE the same video and caption URLs online and from the embedded catalog", async () => {
+    const root = "site/assets/flak-v2";
+    const catalog = JSON.parse(readFileSync(join(root, "api/v1/catalog.json"), "utf8"));
+    const window = {} as {
+      FLAK_LOCAL: unknown;
+      FlakProvider: { connect: (opts?: { embedded: unknown }) => Promise<{ items: unknown[] }> };
+    };
+    const context = {
+      URL, window, location: { href: "https://flak.it/assets/flak-v2/the/index.html" },
+      fetch: async () => ({ ok: true, json: async () => catalog }),
+    };
+    runInNewContext(readFileSync(join(root, "api/v1/local.js"), "utf8"), context);
+    runInNewContext(readFileSync(join(root, "the/flak-provider.js"), "utf8"), context);
+    const online = await window.FlakProvider.connect();
+    const local = await window.FlakProvider.connect({ embedded: window.FLAK_LOCAL });
+    expect(local.items).toEqual(online.items);
+    expect(online.items).toHaveLength(catalog.items.length);
+    expect(online.items).toContainEqual(expect.objectContaining({
+      id: "peppering", captions: "https://flak.it/assets/flak-v2/shows/peppering.vtt",
+    }));
   });
 
   it("keeps unavailable payment links in preview mode even if the creator has payouts", () => {
