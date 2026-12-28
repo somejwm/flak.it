@@ -2,7 +2,7 @@
 export function Brand() {
   return (
     <a className="brand" href="/" aria-label="FLAK.IT home">
-      <img src="/brand/flak-logo.svg" alt="FLAK.IT" width={660} height={247} />
+      <img src="/brand/flak-logo.svg?v=uplay" alt="FLAK.IT" width={1216} height={280} />
     </a>
   );
 }

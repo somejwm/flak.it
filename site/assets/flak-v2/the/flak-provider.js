@@ -13,15 +13,16 @@ async function connect({endpoint,embedded}={}){
  if(!feed||feed.provider!=='flak.it'||feed.version!==1||!Array.isArray(feed.items)||!Array.isArray(feed.channels))throw Error('Unknown FLAK catalog');
  const base=new URL(feed.base,url),home=new URL('/',base);
  const media=path=>{
- if(!/^(art|air|shows|torrents)\/[a-zA-Z0-9.-]+$/.test(path))throw Error('Invalid asset path');
+ if(embedded)path=path.replace(/^\/assets\/flak-v2\//,'');
+ if(!/^(art|shows|torrents)\/[a-zA-Z0-9.-]+$/.test(path))throw Error('Invalid asset path');
  return new URL(path,base).href
  };
  const channels=feed.channels.map(c=>({...c,art:media(c.art),href:new URL('#channel/'+encodeURIComponent(c.id),home).href}));
- const items=feed.items.map(x=>{
+ const items=feed.items.filter(x=>x.kind==='release'||x.kind==='campaign').map(x=>{
  const creator=channels.find(c=>c.id===x.channel);
  if(!creator||!/^[a-z0-9-]+$/.test(x.id)||x.mime!=='video/mp4')throw Error('Invalid broadcast');
- return {...x,creator:creator.name,src:media(x.src),poster:media(x.poster),portrait:x.portrait?media(x.portrait):null,torrent:x.torrent?media(x.torrent):null,href:new URL('#watch/'+x.id,home).href}
- }).sort((a,b)=>Number(a.kind==='preview')-Number(b.kind==='preview'));
+ return {...x,creator:creator.name,src:media(x.src),captions:x.captions?media(x.captions):null,poster:media(x.poster),portrait:x.portrait?media(x.portrait):null,torrent:x.torrent?media(x.torrent):null,href:new URL('#watch/'+x.id,home).href}
+ });
  function search(query='',opts={}){
  const terms=normalize(query).split(' ').filter(Boolean);
  return items.filter(i=>(!opts.channel||i.channel===opts.channel)&&(!opts.kind||i.kind===opts.kind)&&(!opts.short||i.short)).map(i=>{
