@@ -4,7 +4,12 @@ let provider,current,host='aimee',queue=[],display=[],isAll=false;
 const time=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
 const remarks={
  frequency:['They said to take it offshore. I bought a boat.','Good reception. Questionable mooring.'],
- the:['I just deleted your entire fucking personality.','How’d I take it?'],
+ "the":["What if I never had to open another app?","I’d miss the satisfying sound of closing all those tabs."],
+ "bro-ross-canvas":["I was promised a happy little tree.","He’s still looking for the brush tool."],
+ "student-trainer":["If he’s teaching me, why does his badge say student?","He’s learning how you work."],
+ "living-canvas":["Take me to the part where she says that.","Highlight the line and we’re there."],
+ "touch-haptic-feedback":["I can finally find the volume slider.","It found you."],
+ "bro-ross-gestures":["Who gave gesture controls to a guy who talks with his hands?","I’ll put the windows back up."],
  'fly-easy-dad':['He taught her to fly. Somehow he thought she’d circle the house.','She said she’d call when she landed. He’s calling the sky.'],
  'whistle-twice-reprise':['The second whistle was for Dad. He missed the first one worrying.','Same sky. A little less holding on.'],
  airplank:['He brought a folding phone. I brought my own armrest.','He folded the phone. The dispute remains open.'],
@@ -97,7 +102,7 @@ function command(raw){
 }
 function localFeed(){
  return new Promise((ok,no)=>{
- const script=document.createElement('script');script.src='../api/v1/local.js';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
+ const script=document.createElement('script');script.src='../api/v1/local.js?v=the-six-1';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
  })
 }
 async function start(){

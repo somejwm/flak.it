@@ -53,11 +53,24 @@ describe("FLAK.IT site and checkout", () => {
   it("includes all media referenced by the station and THE catalog", () => {
     const root = "site/assets/flak-v2";
     const catalog = JSON.parse(readFileSync(join(root, "api/v1/catalog.json"), "utf8"));
+    const station = readFileSync(join(root, "api/v1/local.js"), "utf8")
+      .replace(/^window\.FLAK_LOCAL\s*=\s*/, "").replace(/;\s*$/, "")
+      .replaceAll("/assets/flak-v2/", "");
+    expect(JSON.parse(station)).toEqual(catalog);
     for (const item of [...catalog.channels, ...catalog.items]) {
       for (const media of [item.art, item.src, item.poster, item.portrait, item.torrent].filter(Boolean)) {
         expect(statSync(join(root, media)).isFile(), media).toBe(true);
       }
+      if (item.kind === "release") expect(statSync(join(root, item.src)).size, item.id).toBe(item.bytes);
     }
+  });
+
+  it("keeps the original THE link pointing at the updated Shorts release", () => {
+    const catalog = JSON.parse(readFileSync("site/assets/flak-v2/api/v1/catalog.json", "utf8"));
+    expect(catalog.items.filter((item: { id: string }) => item.id === "the")).toMatchObject([{
+      short: true, href: "#watch/the", src: "shows/meet-the.mp4",
+      portrait: "art/meet-the.jpg", torrent: "torrents/meet-the.torrent",
+    }]);
   });
 
   it("keeps unavailable payment links in preview mode even if the creator has payouts", () => {

@@ -71,7 +71,7 @@ const uploadMark='/assets/flak-v2/art/u-play.svg';
 people.you={name:'Your uploads',id:'you',art:uploadMark,bio:'Videos stored in this browser.'};
 let catalog=[...feed.items],uploads=[],feature=0,group='All',route='',key='',active=null,returnHash='#home',lastTrigger,activeUpload;
 const releases=feed.items.filter(x=>x.kind==='release'),ids=a=>a.map(find).filter(Boolean);
-const picks=['the','signal','fly-easy-dad','peptide','airplank','asmr','street','boards','frequency','gears-of-sore','married-to-the-gym','tower','synth','whistle-twice-reprise'];
+const picks=['living-canvas','signal','fly-easy-dad','peptide','airplank','asmr','street','boards','frequency','gears-of-sore','married-to-the-gym','tower','synth','whistle-twice-reprise','the','bro-ross-canvas','student-trainer','touch-haptic-feedback','bro-ross-gestures'];
 const campaigns=[
  ['fold','Galaxy Z Fold6','Airplank','Two passengers. One armrest. A phone that takes up both seats.','airplank'],
  ['valor','Stolen Valor','Pipi Club','Put the face of a hero exactly where your dignity used to be.','https://stolenvalor.shop/'],
@@ -82,7 +82,7 @@ const campaigns=[
 ];
 const features=[
  ['frequency','freq','Featured broadcast','They pulled the plug. We bought a fucking boat.','Watch preview'],
- ['the','the','DIST original','One canvas. Two personalities. Good luck finishing a sentence.','Watch film'],
+ ['the','the','DIST CORP   /   Six films','What if you never had to open another app? Meet THE.','Watch intro'],
  ['fly-easy-dad','fly','VioletLy original','Three friends take flight. Dad learns to let go.','Watch now']
 ];
 function saveButton(id,small=false){
@@ -93,7 +93,7 @@ function follow(id){return id==='you'?'':btn('follow',state.following.includes(i
 function hero(){
  const [id,prefix,label,copy,action]=features[feature],v=find(id);
  return `<section class="hero slide${feature}" aria-label="Featured broadcasts" aria-roledescription="carousel">
- <div class="scene"><img src="${v.poster}" fetchpriority="high" alt=""></div>
+ <div class="scene"><img src="${v.id==='the'?'/assets/flak-v2/art/dist-sunset.webp':v.poster}" fetchpriority="high" alt=""></div>
  <div class="heroText" aria-live="polite"><div class="eyebrow">${I('radio')} ${label}</div>
  <h1 aria-label="${esc(v.title)}"><img src="/assets/flak-v2/art/${prefix}1.svg" alt=""><img src="/assets/flak-v2/art/${prefix}2.svg" alt=""></h1>
  <p>${copy}</p><div class="actions"><a class="btn solid" href="${v.href}">${I('play')}${action}</a>${saveButton(id)}</div></div>
@@ -121,7 +121,8 @@ function creators(){
  return `<section class="create"><div><div class="eyebrow">${I('radio')} FLAK for creators</div><h2>Let it air. <em>Let it pay.</em></h2><p>Claim your page. Offer memberships or a one-time deal.</p><a class="btn solid" href="${viewer?.creator?'/dashboard':'/dashboard/setup'}">${viewer?.creator?'Creator dashboard':'Get your page'} ${I('arrow')}</a></div></section>`
 }
 function home(){
- return hero()+`<div class="content">${featuredGrid()}${section('Shorts',grid(ids(['pinkcoin','asmr','gears-of-sore','airplank','married-to-the-gym','whistle-twice-reprise','short-glow']),true,true),more('shorts'),'eq')}
+ return hero()+`<div class="content">${featuredGrid()}${section('Shorts',grid(ids(['pinkcoin','bro-ross-canvas','asmr','gears-of-sore','airplank','married-to-the-gym','whistle-twice-reprise','short-glow']),true,true),more('shorts'),'eq')}
+ ${section('DIST CORP • THE',grid(catalog.filter(x=>x.channel==='dist'),false,true),more('channel/dist','All six films'))}
  <section class="provider"><img loading="lazy" src="/assets/flak-v2/art/duo.webp" alt="Aimee and Chad.bb"><div><div class="eyebrow">U. Labs &nbsp; / &nbsp; sis. &nbsp; bro.</div><h2>FLAK.IT on THE</h2><p>Tell Aimee what to play. Switch to Chad.bb mid-sentence. The film keeps rolling.</p><a href="/assets/flak-v2/the/index.html" class="btn cream">Open THE player ${I('arrow')}</a></div></section>
  ${section('Commercial break',adGrid(),'<small>UGLY concept ads</small>')}${creators()}</div>`
 }

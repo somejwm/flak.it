@@ -104,3 +104,8 @@ dialog h2{display:block;margin:3px 30px 20px 0;overflow-wrap:anywhere}.dismiss{p
 }
 @media(max-width:360px){header{gap:12px}.tools .btn{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.portrait.id-the .thumb img{object-fit:contain;background:#080d28}
+.info a:first-child{overflow-wrap:anywhere}
+#panel.player .details h2{overflow-wrap:anywhere}
+@media(min-width:961px){.grid:has(>.id-student-trainer):has(>.id-bro-ross-gestures):has(>.id-living-canvas):not(:has(>:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}}
