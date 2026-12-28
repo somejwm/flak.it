@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { shareImage } from "@/lib/brand";
@@ -65,12 +65,24 @@ describe("FLAK.IT site and checkout", () => {
     }
   });
 
-  it("keeps the original THE link pointing at the updated Shorts release", () => {
-    const catalog = JSON.parse(readFileSync("site/assets/flak-v2/api/v1/catalog.json", "utf8"));
-    expect(catalog.items.filter((item: { id: string }) => item.id === "the")).toMatchObject([{
-      short: true, href: "#watch/the", src: "shows/meet-the.mp4",
-      portrait: "art/meet-the.jpg", torrent: "torrents/meet-the.torrent",
-    }]);
+  it("leads Shorts and the Bay with the five THE films and retires both intro exports", () => {
+    const root = "site/assets/flak-v2";
+    const { items } = JSON.parse(readFileSync(join(root, "api/v1/catalog.json"), "utf8"));
+    const films = items.filter((item: { channel: string }) => item.channel === "dist");
+    expect(films.map((film: { id: string }) => film.id)).toEqual([
+      "living-canvas", "bro-ross-gestures", "touch-haptic-feedback", "bro-ross-canvas", "student-trainer",
+    ]);
+    expect(items.filter((item: { short: boolean }) => item.short).slice(0, 5)).toEqual(films);
+    expect(items.filter((item: { kind: string }) => item.kind === "release").slice(0, 5)).toEqual(films);
+    expect(films[0]).toMatchObject({ href: "#watch/living-canvas", seconds: 36 });
+    expect(films[1]).toMatchObject({
+      width: 1920, height: 1080, portrait: "art/bro-ross-gestures.jpg", poster: "art/bro-ross-gestures-wide.jpg",
+    });
+    for (const name of ["the", "meet-the"]) {
+      for (const asset of [`shows/${name}.mp4`, `art/${name}.jpg`, `torrents/${name}.torrent`]) {
+        expect(existsSync(join(root, asset)), asset).toBe(false);
+      }
+    }
   });
 
   it("keeps unavailable payment links in preview mode even if the creator has payouts", () => {

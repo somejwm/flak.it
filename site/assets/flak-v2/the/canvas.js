@@ -4,7 +4,6 @@ let provider,current,host='aimee',queue=[],display=[],isAll=false;
 const time=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
 const remarks={
  frequency:['They said to take it offshore. I bought a boat.','Good reception. Questionable mooring.'],
- "the":["What if I never had to open another app?","I’d miss the satisfying sound of closing all those tabs."],
  "bro-ross-canvas":["I was promised a happy little tree.","He’s still looking for the brush tool."],
  "student-trainer":["If he’s teaching me, why does his badge say student?","He’s learning how you work."],
  "living-canvas":["Take me to the part where she says that.","Highlight the line and we’re there."],
@@ -58,7 +57,7 @@ function choose(item,start=false){
  current=item;
  screenEl.classList.toggle('wide',item.width>item.height);
  $('#unavailable').textContent='';
- screenEl.poster=stream.poster;screenEl.src=stream.url;screenEl.setAttribute('aria-label',item.title);
+ screenEl.poster=item.width>item.height?item.poster:stream.poster;screenEl.src=stream.url;screenEl.setAttribute('aria-label',item.title);
  $('#title').textContent=item.title;$('#channel').textContent=item.creator;$('#channel').href=provider.channels.find(c=>c.id===item.channel).href;
  $('#origin').href=item.href;$('#format').textContent=[item.kind==='release'?item.topic:'Preview',time(item.seconds),item.audio?'':'Silent'].filter(Boolean).join('  /  ');
  document.title=item.title+' · THE';history.replaceState(null,'',new URL('#watch/'+item.id,location.href).href)
@@ -102,7 +101,7 @@ function command(raw){
 }
 function localFeed(){
  return new Promise((ok,no)=>{
- const script=document.createElement('script');script.src='../api/v1/local.js?v=the-six-1';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
+ const script=document.createElement('script');script.src='../api/v1/local.js?v=the-five-v07';script.onload=()=>ok(window.FLAK_LOCAL);script.onerror=no;document.head.append(script)
  })
 }
 async function start(){
@@ -112,9 +111,17 @@ async function start(){
  provider=await FlakProvider.connect({endpoint,embedded});queue=provider.items;
  $('#status').textContent=(provider.mode==='http'?'FLAK.IT API':'Local FLAK.IT catalog')+' · '+queue.length+' titles';
  $('#source').href=provider.base;
- const hashId=()=>location.hash.split('/')[1]?.split('?')[0];
+ const hashId=()=>{
+   const id=location.hash.split('/')[1]?.split('?')[0];
+   if(id==='the'||id==='meet-the'){
+     history.replaceState(history.state,'','#watch/living-canvas');
+     return 'living-canvas'
+   }
+   return id
+ };
+ const initial=hashId();
  const position=Number(new URLSearchParams(location.hash.split('?')[1]).get('t'));
- choose(provider.get(hashId())||provider.get('frequency')||queue[0],!!hashId());
+ choose(provider.get(initial)||provider.get('frequency')||queue[0],!!initial);
  if(position>0&&position<current.seconds)screenEl.currentTime=position;
  $('#origin').onclick=()=>{$('#origin').href=current.href+'?t='+Math.floor(screenEl.currentTime)};
  $('#aimee').onclick=()=>changeHost('aimee');$('#chad').onclick=()=>changeHost('chad');$('#browse').onclick=browse;

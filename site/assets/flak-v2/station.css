@@ -45,14 +45,14 @@ header{height:var(--head);padding:0 var(--pad);gap:clamp(24px,4vw,75px);backgrou
 .thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#211d2c;border-radius:13px;isolation:isolate}
 .thumb img,.profile img,.bay img,#results img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .thumb img[src$="/u-play.svg"],#results img[src$="/u-play.svg"]{object-fit:contain;padding:8px;background:#110d19}
-.id-the .thumb img{object-position:50% 24%}.id-fly-easy-dad .thumb img,.id-whistle-twice-reprise .thumb img{object-position:50% 36%}.id-asmr .thumb img,.id-gears-of-sore .thumb img,.id-married-to-the-gym .thumb img{object-position:50% 23%}
+.id-fly-easy-dad .thumb img,.id-whistle-twice-reprise .thumb img{object-position:50% 36%}.id-asmr .thumb img,.id-gears-of-sore .thumb img,.id-married-to-the-gym .thumb img{object-position:50% 23%}
 .thumb:hover img,.thumb:focus-visible img,.ad:hover img{transform:scale(1.045)}
 .flag,.dur{position:absolute;line-height:1.2;border-radius:5px;font-size:12px;background:#0c0a11da;letter-spacing:.025em;padding:4px 6px;color:white}
 .flag{font-size:10px;letter-spacing:.08em;top:11px;left:11px}.dur{bottom:10px;right:10px}
 .play{position:absolute;inset:0;display:grid;place-items:center;background:#0d071c52;opacity:0;transition:opacity .2s;font-size:30px}.thumb:hover .play,.thumb:focus-visible .play{opacity:1}
 .info{padding:14px 32px 0 1px;position:relative}.info>a{display:block;font-size:clamp(16px,1.17vw,23px);font-weight:650;line-height:1.28;letter-spacing:-.025em;overflow-wrap:anywhere}
 .info>a.by{color:var(--secondary);font-weight:400;margin-top:5px;font-size:clamp(14px,.99vw,19px);letter-spacing:0}.info .round{position:absolute;right:-7px;top:8px;width:32px;height:32px;border:none;background:none;color:#bcb6ca;backdrop-filter:none}.info .round:hover,.info .round[title^="Remove"]{color:var(--violet)}
-.shorts,.ads{grid-template-columns:repeat(6,minmax(0,1fr))}.portrait .thumb{aspect-ratio:9/15}.portrait .info>a:first-child{font-size:16px}.portrait.id-the .thumb img{object-position:center}
+.shorts,.ads{grid-template-columns:repeat(6,minmax(0,1fr))}.portrait .thumb{aspect-ratio:9/15}.portrait .info>a:first-child{font-size:16px}
 .ad{display:block;text-align:left;overflow:hidden;border-radius:12px 12px 0 0}.ad img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;transition:transform .25s}.ad span{display:flex;justify-content:space-between;align-items:center;font-weight:650;margin:14px 0 5px;letter-spacing:-.023em}.ad svg{width:18px}.ad:hover{color:var(--violet)}
 .create,.provider{position:relative;margin-top:5vw;border-radius:20px;overflow:hidden;min-height:320px;background:#171123;display:flex;align-items:center;padding:4.3vw}
 .create{background:linear-gradient(90deg,#130f20 5%,#130f20ec 32%,#110d1700 73%),url(art/radio.webp) right 40%/60% auto no-repeat,#130f20}.create h2,.provider h2{display:block;font-size:clamp(40px,4vw,80px);margin:14px 0}.create h2 em{font:italic 1.06em Georgia;color:var(--violet);letter-spacing:-.06em}
@@ -105,7 +105,6 @@ dialog h2{display:block;margin:3px 30px 20px 0;overflow-wrap:anywhere}.dismiss{p
 @media(max-width:360px){header{gap:12px}.tools .btn{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.portrait.id-the .thumb img{object-fit:contain;background:#080d28}
 .info a:first-child{overflow-wrap:anywhere}
 #panel.player .details h2{overflow-wrap:anywhere}
-@media(min-width:961px){.grid:has(>.id-student-trainer):has(>.id-bro-ross-gestures):has(>.id-living-canvas):not(:has(>:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:961px){.grid:not(.shorts):has(>.id-student-trainer):has(>.id-bro-ross-gestures):has(>.id-living-canvas):not(:has(>:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}}

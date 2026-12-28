@@ -71,7 +71,7 @@ const uploadMark='/assets/flak-v2/art/u-play.svg';
 people.you={name:'Your uploads',id:'you',art:uploadMark,bio:'Videos stored in this browser.'};
 let catalog=[...feed.items],uploads=[],feature=0,group='All',route='',key='',active=null,returnHash='#home',lastTrigger,activeUpload;
 const releases=feed.items.filter(x=>x.kind==='release'),ids=a=>a.map(find).filter(Boolean);
-const picks=['living-canvas','signal','fly-easy-dad','peptide','airplank','asmr','street','boards','frequency','gears-of-sore','married-to-the-gym','tower','synth','whistle-twice-reprise','the','bro-ross-canvas','student-trainer','touch-haptic-feedback','bro-ross-gestures'];
+const picks=['living-canvas','signal','fly-easy-dad','peptide','airplank','asmr','street','boards','frequency','gears-of-sore','married-to-the-gym','tower','synth','whistle-twice-reprise','bro-ross-gestures','touch-haptic-feedback','bro-ross-canvas','student-trainer'];
 const campaigns=[
  ['fold','Galaxy Z Fold6','Airplank','Two passengers. One armrest. A phone that takes up both seats.','airplank'],
  ['valor','Stolen Valor','Pipi Club','Put the face of a hero exactly where your dignity used to be.','https://stolenvalor.shop/'],
@@ -82,7 +82,7 @@ const campaigns=[
 ];
 const features=[
  ['frequency','freq','Featured broadcast','They pulled the plug. We bought a fucking boat.','Watch preview'],
- ['the','the','DIST CORP   /   Six films','What if you never had to open another app? Meet THE.','Watch intro'],
+ ['living-canvas','the','DIST CORP   /   Living Canvas','Select a quote to jump to the moment it was spoken.','Watch Living Canvas'],
  ['fly-easy-dad','fly','VioletLy original','Three friends take flight. Dad learns to let go.','Watch now']
 ];
 function saveButton(id,small=false){
@@ -93,7 +93,7 @@ function follow(id){return id==='you'?'':btn('follow',state.following.includes(i
 function hero(){
  const [id,prefix,label,copy,action]=features[feature],v=find(id);
  return `<section class="hero slide${feature}" aria-label="Featured broadcasts" aria-roledescription="carousel">
- <div class="scene"><img src="${v.id==='the'?'/assets/flak-v2/art/dist-sunset.webp':v.poster}" fetchpriority="high" alt=""></div>
+ <div class="scene"><img src="${v.id==='living-canvas'?'/assets/flak-v2/art/dist-sunset.webp':v.poster}" fetchpriority="high" alt=""></div>
  <div class="heroText" aria-live="polite"><div class="eyebrow">${I('radio')} ${label}</div>
  <h1 aria-label="${esc(v.title)}"><img src="/assets/flak-v2/art/${prefix}1.svg" alt=""><img src="/assets/flak-v2/art/${prefix}2.svg" alt=""></h1>
  <p>${copy}</p><div class="actions"><a class="btn solid" href="${v.href}">${I('play')}${action}</a>${saveButton(id)}</div></div>
@@ -121,8 +121,8 @@ function creators(){
  return `<section class="create"><div><div class="eyebrow">${I('radio')} FLAK for creators</div><h2>Let it air. <em>Let it pay.</em></h2><p>Claim your page. Offer memberships or a one-time deal.</p><a class="btn solid" href="${viewer?.creator?'/dashboard':'/dashboard/setup'}">${viewer?.creator?'Creator dashboard':'Get your page'} ${I('arrow')}</a></div></section>`
 }
 function home(){
- return hero()+`<div class="content">${featuredGrid()}${section('Shorts',grid(ids(['pinkcoin','bro-ross-canvas','asmr','gears-of-sore','airplank','married-to-the-gym','whistle-twice-reprise','short-glow']),true,true),more('shorts'),'eq')}
- ${section('DIST CORP • THE',grid(catalog.filter(x=>x.channel==='dist'),false,true),more('channel/dist','All six films'))}
+ return hero()+`<div class="content">${featuredGrid()}${section('Shorts',grid(ids(['living-canvas','bro-ross-gestures','touch-haptic-feedback','pinkcoin','bro-ross-canvas','asmr','gears-of-sore','airplank','married-to-the-gym','whistle-twice-reprise','short-glow']),true,true),more('shorts'),'eq')}
+ ${section('DIST CORP • THE',grid(catalog.filter(x=>x.channel==='dist'),false,true),more('channel/dist','All films'))}
  <section class="provider"><img loading="lazy" src="/assets/flak-v2/art/duo.webp" alt="Aimee and Chad.bb"><div><div class="eyebrow">U. Labs &nbsp; / &nbsp; sis. &nbsp; bro.</div><h2>FLAK.IT on THE</h2><p>Tell Aimee what to play. Switch to Chad.bb mid-sentence. The film keeps rolling.</p><a href="/assets/flak-v2/the/index.html" class="btn cream">Open THE player ${I('arrow')}</a></div></section>
  ${section('Commercial break',adGrid(),'<small>UGLY concept ads</small>')}${creators()}</div>`
 }
@@ -184,7 +184,7 @@ function watch(v){
  if(!v){show('<h2>Video unavailable</h2>'+blank('This video isn’t on this device.'),'Video unavailable');return}
  const c=people[v.channel],pool=catalog.filter(x=>x.kind===v.kind),next=pool[(pool.indexOf(v)+1)%pool.length];
  const desc=v.kind==='preview'?'Visual preview'+(v.audio?'':' · Silent'):v.kind==='local'?'This browser only':v.topic;
- show(`<div class="video"><video controls playsinline autoplay preload="auto" poster="${esc(v.portrait||v.poster)}" aria-label="${esc(v.title)}"></video></div><div class="details"><div class="eyebrow">${desc} · ${esc(v.duration||time(v.seconds))}</div><h2>${esc(v.title)}</h2><div class="actions"><a href="#channel/${c.id}" class="more">${c.name}</a>${follow(c.id)}${saveButton(v.id,true)}${v.kind!=='local'?btn('share',I('share'),'','round',location.protocol==='file:'?'Copy planned FLAK.IT link':'Copy link'):''}</div><p>${esc(v.summary)}</p><div class="actions">${v.kind!=='local'?`<a class="more" id="handoff" href="/assets/flak-v2/the/index.html#watch/${v.id}">Play in THE ↗</a>`:''}${v.torrent?`<a download href="${v.torrent}" class="more">${I('download')} Torrent</a>`:''}${next!==v?`<a class="more end" href="${next.href}">Next ${I('next')}</a>`:''}</div><small role="status"></small></div>`,v.title,'player');
+ show(`<div class="video"><video controls playsinline autoplay preload="auto" poster="${esc(v.width>v.height?v.poster:v.portrait||v.poster)}" aria-label="${esc(v.title)}"></video></div><div class="details"><div class="eyebrow">${desc} · ${esc(v.duration||time(v.seconds))}</div><h2>${esc(v.title)}</h2><div class="actions"><a href="#channel/${c.id}" class="more">${c.name}</a>${follow(c.id)}${saveButton(v.id,true)}${v.kind!=='local'?btn('share',I('share'),'','round',location.protocol==='file:'?'Copy planned FLAK.IT link':'Copy link'):''}</div><p>${esc(v.summary)}</p><div class="actions">${v.kind!=='local'?`<a class="more" id="handoff" href="/assets/flak-v2/the/index.html#watch/${v.id}">Play in THE ↗</a>`:''}${v.torrent?`<a download href="${v.torrent}" class="more">${I('download')} Torrent</a>`:''}${next!==v?`<a class="more end" href="${next.href}">Next ${I('next')}</a>`:''}</div><small role="status"></small></div>`,v.title,'player');
  active=v;
  const video=$('video');
  video.onplay=()=>{state.history=[v.id,...state.history.filter(i=>i!==v.id)].slice(0,100);persist('history')};
@@ -204,7 +204,12 @@ function navigate(){
  if(route==='watch'){
  if(!main.innerHTML.trim()){route='home';refresh();route='watch'}
  if(prev&&prev!=='watch')history.replaceState({fromFlak:true},'',location.href);
- const [watchKey,query]=key.split('?');key=watchKey;
+ let [watchKey,query]=key.split('?');
+ if(watchKey==='the'||watchKey==='meet-the'){
+   watchKey='living-canvas';query='';
+   history.replaceState(history.state,'',url('watch',watchKey))
+ }
+ key=watchKey;
  watch(find(key));
  const seek=Number(new URLSearchParams(query).get('t'));
  if(active&&seek>0&&seek<active.seconds)$('video').currentTime=seek;
